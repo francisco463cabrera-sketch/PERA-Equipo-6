@@ -1,0 +1,268 @@
+
+:host {
+    display: block;
+    min-height: 100vh;
+}
+
+/* Fondo general */
+
+.contenedor-login {
+    min-height: 100vh;
+    background-color: #474d53;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+/* Tarjeta principal */
+
+.tarjeta-login {
+    width: 100%;
+    max-width: 630px;
+    background-color: #242629;
+    padding: 40px 60px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
+}
+
+/* Encabezado institucional */
+
+.encabezado {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.logo-ues {
+    width: 90px;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.encabezado h2 {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.encabezado p {
+    color: #bfc1c4;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.encabezado h3 {
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 500;
+}
+
+/* Separador */
+
+hr {
+    border: none;
+    border-top: 1px solid #414449;
+    margin: 25px 0;
+}
+
+/* Título del formulario */
+
+h1 {
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 30px;
+}
+
+/* Campos del formulario */
+
+.campo {
+    margin-bottom: 24px;
+}
+
+.campo label {
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.campo input,
+.campo select {
+    width: 100%;
+    padding: 13px 15px;
+    background-color: #1f2225;
+    border: 1px solid #45484b;
+    border-bottom: 1px solid #a6a6a6;
+    border-radius: 5px;
+    color: #ffffff;
+    font-size: 15px;
+    outline: none;
+}
+
+.campo input::placeholder {
+    color: #999da2;
+}
+
+.campo input:focus,
+.campo select:focus {
+    border-color: #a83b46;
+}
+
+.campo select {
+    cursor: pointer;
+    color-scheme: dark;
+}
+
+/* Contraseña */
+
+.contenedor-contrasena {
+    position: relative;
+}
+
+.contenedor-contrasena input {
+    padding-right: 80px;
+}
+
+.btn-ver {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #d1d1d1;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-ver:hover {
+    color: #ffffff;
+}
+
+/* Botón principal */
+
+.btn-login {
+    width: 100%;
+    background-color: #65000b;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 17px;
+    margin-top: 10px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-login:hover:not(:disabled) {
+    background-color: #850012;
+}
+
+.btn-login:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Mensajes */
+
+.mensaje {
+    background-color: #353033;
+    border-left: 3px solid #ae4854;
+    padding: 12px;
+    margin-bottom: 15px;
+    color: #f1d0d0;
+    font-size: 14px;
+    border-radius: 4px;
+}
+
+/* Registro de estudiantes */
+
+.registro {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.registro p {
+    color: #c4c4c4;
+    margin-bottom: 8px;
+}
+
+.enlace-registro {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #ffffff;
+    text-decoration: underline;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.enlace-registro:hover {
+    color: #e8b8bc;
+}
+
+/* Pie de tarjeta */
+
+.pie-tarjeta {
+    border-top: 1px solid #414449;
+    margin-top: 28px;
+    padding-top: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: #a9a9a9;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+    margin-top: 20px;
+    color: #d0d0d0;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* Diseño responsivo */
+
+@media (max-width: 600px) {
+
+    .contenedor-login {
+        padding: 20px 15px;
+    }
+
+    .tarjeta-login {
+        padding: 30px 22px;
+    }
+
+    .logo-ues {
+        width: 75px;
+    }
+
+    .encabezado h2 {
+        font-size: 17px;
+    }
+
+    .encabezado h3 {
+        font-size: 19px;
+    }
+
+    .encabezado p {
+        font-size: 12px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .campo input,
+    .campo select {
+        font-size: 14px;
+    }
+
+}

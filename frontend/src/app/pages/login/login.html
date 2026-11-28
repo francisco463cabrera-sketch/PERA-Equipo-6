@@ -1,0 +1,182 @@
+
+<main class="contenedor-login">
+
+    <section class="tarjeta-login">
+
+        <!-- Identidad institucional -->
+
+        <header class="encabezado">
+
+            <img
+                src="imagenes/logo-ues-blanco.png"
+                alt="Escudo de la Universidad de El Salvador"
+                class="logo-ues"
+            >
+
+            <h2>Universidad de El Salvador</h2>
+
+            <p>Facultad Multidisciplinaria Oriental</p>
+
+            <h3>Sistema de Gestión del PERA</h3>
+
+        </header>
+
+        <hr>
+
+        <!-- Formulario de inicio de sesión -->
+
+        <h1>Acceder a tu cuenta</h1>
+
+        <form
+            (ngSubmit)="iniciarSesion()"
+            #formulario="ngForm"
+        >
+
+            <!-- Selección del rol -->
+
+            <div class="campo">
+
+                <label for="rol">
+                    Tipo de usuario
+                </label>
+
+                <select
+                    id="rol"
+                    name="rol"
+                    [(ngModel)]="rol"
+                    required
+                >
+
+                    <option value="ESTUDIANTE">
+                        Estudiante
+                    </option>
+
+                    <option value="DOCENTE">
+                        Docente tutor
+                    </option>
+
+                    <option value="COORDINADOR">
+                        Coordinador de carrera
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Correo electrónico -->
+
+            <div class="campo">
+
+                <label for="correo">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="usuario@ues.edu.sv"
+                    [(ngModel)]="correo"
+                    autocomplete="username"
+                    required
+                    email
+                >
+
+            </div>
+
+            <!-- Contraseña -->
+
+            <div class="campo">
+
+                <label for="contrasena">
+                    Contraseña
+                </label>
+
+                <div class="contenedor-contrasena">
+
+                    <input
+                        [type]="mostrarContrasena ? 'text' : 'password'"
+                        id="contrasena"
+                        name="contrasena"
+                        placeholder="Ingresa tu contraseña"
+                        [(ngModel)]="contrasena"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="btn-ver"
+                        (click)="cambiarVisibilidad()"
+                        [attr.aria-pressed]="mostrarContrasena"
+                    >
+
+                        {{ mostrarContrasena ? 'Ocultar' : 'Ver' }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Mensajes del sistema -->
+
+            @if (mensaje) {
+
+                <p class="mensaje" role="status">
+                    {{ mensaje }}
+                </p>
+
+            }
+
+            <!-- Botón de inicio de sesión -->
+
+            <button
+                type="submit"
+                class="btn-login"
+                [disabled]="formulario.invalid"
+            >
+
+                Iniciar sesión
+
+            </button>
+
+        </form>
+
+        <!-- Registro exclusivo para estudiantes -->
+
+        @if (rol === 'ESTUDIANTE') {
+
+            <div class="registro">
+
+                <p>¿Todavía no tienes una cuenta?</p>
+
+                <button
+                    type="button"
+                    class="enlace-registro"
+                    (click)="irRegistro()"
+                >
+                    Regístrate aquí
+                </button>
+
+            </div>
+
+        }
+
+        <footer class="pie-tarjeta">
+
+            <p>
+                Programa Especial de Refuerzo Académico
+            </p>
+
+        </footer>
+
+    </section>
+
+    <footer class="pie-pagina">
+
+        Universidad de El Salvador | 2026
+
+    </footer>
+
+</main>
