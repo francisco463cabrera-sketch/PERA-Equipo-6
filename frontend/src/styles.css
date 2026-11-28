@@ -1,20 +1,18 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+:root {
+    /* Colores institucionales */
+    --color-fondo: #F1F3F6;
+    --color-panel: #FFFFFF;
+    --color-campo: #F8F9FB;
+    --color-primario: #800020;
+    --color-hover: #A32638;
+    --color-borde: #D5D9E0;
+    --color-texto: #252830;
+    --color-texto-secundario: #667085;
+    --color-menu: #500014;
+    --color-seleccionado: #F9E8EC;
 
-html {
-    min-height: 100%;
-}
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background-color: #474d53;
-}
-
-button,
-input,
-select {
-    font-family: inherit;
+    /* Estándares generales */
+    --fuente-principal: Arial, Helvetica, sans-serif;
+    --radio-borde: 8px;
+    --espaciado: 16px;
 }
