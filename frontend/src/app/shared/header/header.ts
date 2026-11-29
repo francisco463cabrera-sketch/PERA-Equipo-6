@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -10,6 +10,16 @@ import { Router } from '@angular/router';
 })
 
 export class Header {
+
+    // Textos del encabezado (por defecto, panel del coordinador)
+
+    titulo = input('Panel del coordinador');
+
+    usuario = input('Coordinador');
+
+    detalle = input('UES - FMO');
+
+    cargo = input('Coordinador de carrera');
 
     // Estado de los menus desplegables
 

@@ -1,0 +1,185 @@
+
+<main class="contenedor">
+
+    <section class="tarjeta-registro">
+
+        <header class="encabezado">
+
+            <img
+                src="imagenes/logo-ues-blanco.png"
+                alt="Escudo de la Universidad de El Salvador"
+                class="logo-ues"
+            >
+
+            <h2>Universidad de El Salvador</h2>
+
+            <p>Facultad Multidisciplinaria Oriental</p>
+
+        </header>
+
+        <hr>
+
+        @if (registrado) {
+
+            <div class="confirmacion" role="status">
+
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+
+                <h1>Registro completado</h1>
+
+                <p>
+                    Tu cuenta y tu récord académico quedaron registrados. La
+                    coordinación revisará tu expediente y te notificará en la plataforma.
+                </p>
+
+                <button type="button" class="btn-registro" (click)="irLogin()">
+                    Ir a iniciar sesión
+                </button>
+
+            </div>
+
+        } @else {
+
+            <h1>Registro de estudiante</h1>
+
+            <form (ngSubmit)="registrar()" novalidate>
+
+                <div class="campo">
+                    <label for="nombre">Nombre completo</label>
+                    <input
+                        id="nombre"
+                        name="nombre"
+                        type="text"
+                        autocomplete="name"
+                        [(ngModel)]="nombre"
+                    >
+                    @if (errores['nombre']) {
+                        <p class="error">{{ errores['nombre'] }}</p>
+                    }
+                </div>
+
+                <div class="fila">
+
+                    <div class="campo">
+                        <label for="carnet">Carnet</label>
+                        <input
+                            id="carnet"
+                            name="carnet"
+                            type="text"
+                            maxlength="12"
+                            placeholder="CG25010"
+                            [(ngModel)]="carnet"
+                        >
+                        @if (errores['carnet']) {
+                            <p class="error">{{ errores['carnet'] }}</p>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefono">Teléfono (opcional)</label>
+                        <input
+                            id="telefono"
+                            name="telefono"
+                            type="tel"
+                            autocomplete="tel"
+                            [(ngModel)]="telefono"
+                        >
+                        @if (errores['telefono']) {
+                            <p class="error">{{ errores['telefono'] }}</p>
+                        }
+                    </div>
+
+                </div>
+
+                <div class="campo">
+                    <label for="correo">Correo electrónico</label>
+                    <input
+                        id="correo"
+                        name="correo"
+                        type="email"
+                        placeholder="usuario@ues.edu.sv"
+                        autocomplete="username"
+                        [(ngModel)]="correo"
+                    >
+                    @if (errores['correo']) {
+                        <p class="error">{{ errores['correo'] }}</p>
+                    }
+                </div>
+
+                <div class="fila">
+
+                    <div class="campo">
+                        <label for="contrasena">Contraseña</label>
+                        <input
+                            id="contrasena"
+                            name="contrasena"
+                            [type]="mostrarContrasena ? 'text' : 'password'"
+                            autocomplete="new-password"
+                            [(ngModel)]="contrasena"
+                        >
+                        @if (errores['contrasena']) {
+                            <p class="error">{{ errores['contrasena'] }}</p>
+                        }
+                    </div>
+
+                    <div class="campo">
+                        <label for="confirmacion">Confirmar contraseña</label>
+                        <input
+                            id="confirmacion"
+                            name="confirmacion"
+                            [type]="mostrarContrasena ? 'text' : 'password'"
+                            autocomplete="new-password"
+                            [(ngModel)]="confirmacion"
+                        >
+                        @if (errores['confirmacion']) {
+                            <p class="error">{{ errores['confirmacion'] }}</p>
+                        }
+                    </div>
+
+                </div>
+
+                <button type="button" class="btn-ver" (click)="cambiarVisibilidad()">
+                    {{ mostrarContrasena ? 'Ocultar contraseñas' : 'Ver contraseñas' }}
+                </button>
+
+                <div class="campo">
+                    <label for="recordPdf">Récord académico (PDF)</label>
+                    <input
+                        id="recordPdf"
+                        name="recordPdf"
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        (change)="seleccionarArchivo($event)"
+                    >
+                    @if (recordPdf) {
+                        <p class="archivo">{{ recordPdf.name }}</p>
+                    }
+                    @if (errores['recordPdf']) {
+                        <p class="error">{{ errores['recordPdf'] }}</p>
+                    }
+                </div>
+
+                @if (mensaje) {
+                    <p class="mensaje" role="status">{{ mensaje }}</p>
+                }
+
+                <button type="submit" class="btn-registro">
+                    Crear cuenta
+                </button>
+
+            </form>
+
+            <p class="volver">
+                ¿Ya tienes una cuenta?
+                <a routerLink="/login">Inicia sesión</a>
+            </p>
+
+        }
+
+    </section>
+
+    <footer class="pie-pagina">
+        Universidad de El Salvador | 2026
+    </footer>
+
+</main>

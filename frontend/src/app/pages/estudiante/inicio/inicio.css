@@ -1,0 +1,28 @@
+
+.enlace {
+    display: inline-block;
+    margin-top: 12px;
+    text-decoration: none;
+}
+
+.aviso-resumen {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-borde);
+    font-size: 14px;
+}
+
+.aviso-resumen span {
+    color: var(--color-texto-secundario);
+    white-space: nowrap;
+}
+
+.ver-todos {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-primario);
+}

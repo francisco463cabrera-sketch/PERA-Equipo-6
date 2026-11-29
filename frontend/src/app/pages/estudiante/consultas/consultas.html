@@ -1,0 +1,166 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Consultas académicas</h2>
+        <p>Agenda sesiones con tu docente tutor fuera del horario de clases.</p>
+    </div>
+
+    @if (!puedeAgendar()) {
+
+        <p class="mensaje-info">
+            Para agendar consultas debes estar incorporado al PERA y tener un
+            docente tutor asignado.
+        </p>
+
+    } @else {
+
+        <!-- Nueva consulta -->
+
+        <article class="tarjeta">
+
+            <h3>Agendar una consulta</h3>
+
+            @if (horariosLibres().length === 0) {
+
+                <p class="mensaje-vacio">
+                    Tu tutor no tiene horarios disponibles por ahora.
+                </p>
+
+            } @else {
+
+                <fieldset class="horarios">
+
+                    <legend>Horarios disponibles</legend>
+
+                    @for (horario of horariosLibres(); track horario.id) {
+
+                        <label
+                            class="horario"
+                            [class.elegido]="idSeleccionado() === horario.id"
+                        >
+
+                            <input
+                                type="radio"
+                                name="horario"
+                                [checked]="idSeleccionado() === horario.id"
+                                (change)="seleccionar(horario.id)"
+                            >
+
+                            <span>
+                                {{ horario.fecha | date: 'dd/MM/yyyy' }}
+                                · {{ horario.horaInicio }} a {{ horario.horaFin }}
+                            </span>
+
+                        </label>
+
+                    }
+
+                </fieldset>
+
+                <div class="campo">
+
+                    <label for="motivo">Motivo de la consulta</label>
+
+                    <textarea
+                        id="motivo"
+                        name="motivo"
+                        rows="3"
+                        placeholder="Describe brevemente qué necesitas reforzar"
+                        [(ngModel)]="motivo"
+                    ></textarea>
+
+                </div>
+
+                @if (error()) {
+                    <p class="mensaje-error" role="alert">{{ error() }}</p>
+                }
+
+                <button
+                    type="button"
+                    class="btn-primario"
+                    (click)="agendar()"
+                >
+                    Confirmar reservación
+                </button>
+
+            }
+
+            @if (exito()) {
+                <p class="mensaje-info exito" role="status">{{ exito() }}</p>
+            }
+
+        </article>
+
+        <!-- Historial -->
+
+        <article class="tarjeta">
+
+            <h3>Mis consultas</h3>
+
+            @if (historial().length === 0) {
+
+                <p class="mensaje-vacio">Aún no has agendado consultas.</p>
+
+            } @else {
+
+                <div class="tabla-contenedor">
+
+                    <table class="tabla">
+
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Horario</th>
+                                <th>Motivo</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (consulta of historial(); track consulta.id) {
+
+                                <tr>
+                                    <td>{{ consulta.fecha | date: 'dd/MM/yyyy' }}</td>
+                                    <td>{{ consulta.horaInicio }} a {{ consulta.horaFin }}</td>
+                                    <td>{{ consulta.motivo }}</td>
+                                    <td>
+                                        <span
+                                            class="insignia"
+                                            [class.ok]="claseEstado(consulta.estado) === 'ok'"
+                                            [class.alerta]="claseEstado(consulta.estado) === 'alerta'"
+                                            [class.gris]="claseEstado(consulta.estado) === 'gris'"
+                                        >
+                                            {{ textoEstado(consulta.estado) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (consulta.estado === 'AGENDADA') {
+                                            <button
+                                                type="button"
+                                                class="btn-secundario"
+                                                (click)="cancelar(consulta)"
+                                            >
+                                                Cancelar
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            }
+
+        </article>
+
+    }
+
+</section>

@@ -1,11 +1,17 @@
 
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 import {
     Router,
     RouterLink,
     RouterLinkActive
 } from '@angular/router';
+
+export interface OpcionMenu {
+    nombre: string;
+    icono: string;
+    ruta: string;
+}
 
 @Component({
     selector: 'app-sidebar',
@@ -18,9 +24,13 @@ export class Sidebar {
 
     constructor(private router: Router) {}
 
-    // Opciones del menú del coordinador
+    // Texto sobre el menú (por defecto, coordinador)
 
-    opciones = [
+    tituloMenu = input('COORDINADOR');
+
+    // Opciones del menú (por defecto, las del coordinador)
+
+    opciones = input<OpcionMenu[]>([
 
         {
             nombre: 'Inicio',
@@ -76,7 +86,7 @@ export class Sidebar {
             ruta: '/coordinador/reportes'
         }
 
-    ];
+    ]);
 
     // Salida provisional al login
 

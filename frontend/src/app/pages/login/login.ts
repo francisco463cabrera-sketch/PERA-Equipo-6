@@ -1,6 +1,7 @@
 
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-login',
@@ -10,6 +11,8 @@ import { FormsModule } from '@angular/forms';
 })
 
 export class Login {
+
+    constructor(private router: Router) {}
 
     // Datos ingresados por el usuario
 
@@ -53,6 +56,16 @@ export class Login {
 
         }
 
+        // Provisional: sin API, el estudiante entra directo a su panel //API
+
+        if (this.rol === 'ESTUDIANTE') {
+
+            this.router.navigate(['/estudiante/inicio']);
+
+            return;
+
+        }
+
         this.mensaje =
             'Formulario válido. Conexión con la API pendiente.';
 
@@ -62,8 +75,7 @@ export class Login {
 
     irRegistro(): void {
 
-        this.mensaje =
-            'Módulo de registro pendiente de implementar.';
+        this.router.navigate(['/registro']);
 
     }
 

@@ -1,0 +1,120 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Hola, {{ datos.perfil().nombre }}</h2>
+        <p>Este es el resumen de tu participación en el PERA.</p>
+    </div>
+
+    <div class="rejilla">
+
+        <!-- Estado de incorporación -->
+
+        <article class="tarjeta">
+
+            <h3>Estado de incorporación</h3>
+
+            <span class="insignia" [class.ok]="claseEstado() === 'ok'" [class.alerta]="claseEstado() === 'alerta'" [class.gris]="claseEstado() === 'gris'">
+                {{ textoEstado() }}
+            </span>
+
+            <p class="dato">Ciclo: <strong>{{ datos.incorporacion().ciclo }}</strong></p>
+
+            @if (datos.incorporacion().fechaConfirmacion) {
+                <p class="dato">
+                    Confirmada el
+                    <strong>{{ datos.incorporacion().fechaConfirmacion | date: 'dd/MM/yyyy' }}</strong>
+                </p>
+            }
+
+            @if (datos.perfil().cum !== null) {
+                <p class="dato">CUM registrado: <strong>{{ datos.perfil().cum }}</strong></p>
+            }
+
+            @if (datos.uv() !== null) {
+                <p class="dato">Unidades valorativas: <strong>{{ datos.uv() }}</strong></p>
+            }
+
+        </article>
+
+        <!-- Docente tutor -->
+
+        <article class="tarjeta">
+
+            <h3>Docente tutor</h3>
+
+            @if (datos.tutor(); as tutor) {
+
+                <p><strong>{{ tutor.nombre }}</strong></p>
+                <p class="dato">{{ tutor.correo }}</p>
+                <p class="dato">Grupo {{ tutor.numeroGrupo }}</p>
+
+            } @else {
+
+                <p class="mensaje-vacio">
+                    Tu asignación de tutor está pendiente.
+                </p>
+
+            }
+
+        </article>
+
+        <!-- Próxima consulta -->
+
+        <article class="tarjeta">
+
+            <h3>Próxima consulta</h3>
+
+            @if (proximaConsulta(); as consulta) {
+
+                <p>
+                    <strong>{{ consulta.fecha | date: 'dd/MM/yyyy' }}</strong>
+                </p>
+                <p class="dato">{{ consulta.horaInicio }} a {{ consulta.horaFin }}</p>
+                <p class="dato">{{ consulta.motivo }}</p>
+
+            } @else {
+
+                <p class="mensaje-vacio">No tienes consultas agendadas.</p>
+
+                @if (datos.estaIncorporado() && datos.tutor()) {
+                    <a routerLink="/estudiante/consultas" class="btn-secundario enlace">
+                        Agendar consulta
+                    </a>
+                }
+
+            }
+
+        </article>
+
+    </div>
+
+    <!-- Avisos recientes -->
+
+    <article class="tarjeta">
+
+        <h3>
+            Avisos recientes
+            @if (datos.avisosSinLeer() > 0) {
+                <span class="insignia">{{ datos.avisosSinLeer() }} sin leer</span>
+            }
+        </h3>
+
+        @for (aviso of avisosRecientes(); track aviso.id) {
+
+            <div class="aviso-resumen">
+                <strong>{{ aviso.titulo }}</strong>
+                <span>{{ aviso.fechaEmision | date: 'dd/MM/yyyy' }}</span>
+            </div>
+
+        } @empty {
+
+            <p class="mensaje-vacio">No existen avisos registrados.</p>
+
+        }
+
+        <a routerLink="/estudiante/avisos" class="ver-todos">Ver todos los avisos</a>
+
+    </article>
+
+</section>

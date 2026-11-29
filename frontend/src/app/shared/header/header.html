@@ -5,7 +5,7 @@
 
     <div class="titulo-panel">
 
-        <h1>Panel del coordinador</h1>
+        <h1>{{ titulo() }}</h1>
 
         <p>Sistema de Gestión del PERA</p>
 
@@ -68,9 +68,9 @@
 
                 <div class="datos-usuario">
 
-                    <strong>Coordinador</strong>
+                    <strong>{{ usuario() }}</strong>
 
-                    <span>UES - FMO</span>
+                    <span>{{ detalle() }}</span>
 
                 </div>
 
@@ -86,7 +86,7 @@
 
                     <div class="informacion-perfil">
 
-                        <strong>Coordinador de carrera</strong>
+                        <strong>{{ cargo() }}</strong>
 
                         <p>Universidad de El Salvador</p>
 

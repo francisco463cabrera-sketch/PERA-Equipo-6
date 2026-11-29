@@ -1,0 +1,26 @@
+
+<div class="estructura">
+
+    <app-sidebar
+        [opciones]="opciones"
+        tituloMenu="ESTUDIANTE"
+    />
+
+    <div class="contenido">
+
+        <app-header
+            titulo="Panel del estudiante"
+            [usuario]="datos.perfil().nombre"
+            [detalle]="datos.perfil().carnet"
+            cargo="Estudiante egresado"
+        />
+
+        <main class="principal">
+
+            <router-outlet />
+
+        </main>
+
+    </div>
+
+</div>

@@ -20,13 +20,13 @@
 
     <hr>
 
-    <p class="titulo-menu">COORDINADOR</p>
+    <p class="titulo-menu">{{ tituloMenu() }}</p>
 
     <!-- Menú de navegación -->
 
-    <nav class="menu" aria-label="Menú del coordinador">
+    <nav class="menu" [attr.aria-label]="'Menú de ' + tituloMenu().toLowerCase()">
 
-        @for (opcion of opciones; track opcion.ruta) {
+        @for (opcion of opciones(); track opcion.ruta) {
 
             <a
                 [routerLink]="opcion.ruta"

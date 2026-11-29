@@ -111,6 +111,58 @@ export const routes: Routes = [
 
     },
 
+    // Registro publico del estudiante (RF-1)
+
+    {
+        path: 'registro',
+        loadComponent: () =>
+            import('./pages/registro/registro').then(m => m.Registro)
+    },
+
+    // Modulo del estudiante (RF-15, RF-16, RF-17, RF-19, RF-5, RF-7)
+
+    {
+        path: 'estudiante',
+        loadComponent: () =>
+            import('./layouts/estudiante-layout/estudiante-layout')
+                .then(m => m.EstudianteLayout),
+        children: [
+
+            { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+
+            {
+                path: 'inicio',
+                loadComponent: () =>
+                    import('./pages/estudiante/inicio/inicio').then(m => m.InicioEstudiante)
+            },
+
+            {
+                path: 'avisos',
+                loadComponent: () =>
+                    import('./pages/estudiante/avisos/avisos').then(m => m.AvisosEstudiante)
+            },
+
+            {
+                path: 'consultas',
+                loadComponent: () =>
+                    import('./pages/estudiante/consultas/consultas').then(m => m.ConsultasEstudiante)
+            },
+
+            {
+                path: 'seguimiento',
+                loadComponent: () =>
+                    import('./pages/estudiante/seguimiento/seguimiento').then(m => m.SeguimientoEstudiante)
+            },
+
+            {
+                path: 'temarios',
+                loadComponent: () =>
+                    import('./pages/estudiante/temarios/temarios').then(m => m.TemariosEstudiante)
+            }
+
+        ]
+    },
+
     // Ruta no encontrada
 
     {
@@ -120,7 +172,6 @@ export const routes: Routes = [
 
 ];
 
-// parte de digna 
 
 
 

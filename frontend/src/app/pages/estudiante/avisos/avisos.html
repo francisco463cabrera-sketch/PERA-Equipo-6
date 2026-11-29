@@ -1,0 +1,56 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Avisos</h2>
+        <p>Comunicaciones de la coordinación y notificación de incorporación.</p>
+    </div>
+
+    @for (aviso of avisosOrdenados(); track aviso.id) {
+
+        <article
+            class="tarjeta aviso"
+            [class.sin-leer]="!aviso.leido"
+            [class.incorporacion]="aviso.tipo === 'INCORPORACION'"
+        >
+
+            <div class="cabecera">
+
+                <h3>{{ aviso.titulo }}</h3>
+
+                <span class="insignia" [class.ok]="aviso.tipo === 'INCORPORACION'">
+                    {{ etiqueta(aviso.tipo) }}
+                </span>
+
+            </div>
+
+            <p class="contenido">{{ aviso.contenido }}</p>
+
+            <div class="pie">
+
+                <span>
+                    {{ aviso.remitente }} ·
+                    {{ aviso.fechaEmision | date: 'dd/MM/yyyy' }}
+                </span>
+
+                @if (!aviso.leido) {
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        (click)="abrir(aviso)"
+                    >
+                        Marcar como leído
+                    </button>
+                }
+
+            </div>
+
+        </article>
+
+    } @empty {
+
+        <p class="mensaje-info">No existen avisos registrados.</p>
+
+    }
+
+</section>

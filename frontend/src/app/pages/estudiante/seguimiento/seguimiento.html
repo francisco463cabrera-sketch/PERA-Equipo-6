@@ -1,0 +1,145 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Seguimiento académico</h2>
+        <p>Consulta tus asistencias y los avances que registra tu docente tutor.</p>
+    </div>
+
+    @if (!datos.tutor()) {
+
+        <p class="mensaje-info">
+            El seguimiento estará disponible cuando tengas un grupo asignado.
+        </p>
+
+    } @else if (datos.computos.length === 0) {
+
+        <p class="mensaje-info">Aún no hay cómputos registrados.</p>
+
+    } @else {
+
+        <!-- Selector de cómputo -->
+
+        <div class="selector" role="tablist" aria-label="Cómputos">
+
+            @for (c of datos.computos; track c.id) {
+
+                <button
+                    type="button"
+                    role="tab"
+                    class="pestana"
+                    [class.activa]="c.id === idComputo()"
+                    [attr.aria-selected]="c.id === idComputo()"
+                    (click)="seleccionar(c.id)"
+                >
+                    Cómputo {{ c.numero }}
+                </button>
+
+            }
+
+        </div>
+
+        @if (computo(); as c) {
+            <p class="dato">
+                Del {{ c.fechaInicio | date: 'dd/MM/yyyy' }}
+                al {{ c.fechaFin | date: 'dd/MM/yyyy' }}
+            </p>
+        }
+
+        <div class="rejilla">
+
+            <!-- Asistencia -->
+
+            <article class="tarjeta">
+
+                <h3>Asistencia</h3>
+
+                @if (clases().length === 0) {
+
+                    <p class="mensaje-vacio">No hay clases registradas en este cómputo.</p>
+
+                } @else {
+
+                    <p class="porcentaje">{{ porcentaje() }} %</p>
+
+                    <p class="dato">
+                        {{ asistidas() }} de {{ clases().length }} clases
+                    </p>
+
+                    <div class="tabla-contenedor">
+
+                        <table class="tabla">
+
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Horario</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @for (clase of clases(); track clase.id) {
+
+                                    <tr>
+                                        <td>{{ clase.fecha | date: 'dd/MM/yyyy' }}</td>
+                                        <td>{{ clase.horaInicio }} a {{ clase.horaFin }}</td>
+                                        <td>
+                                            <span class="insignia" [class.ok]="clase.asistio" [class.alerta]="!clase.asistio">
+                                                {{ clase.asistio ? 'Asistió' : 'Inasistencia' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                }
+
+            </article>
+
+            <!-- Bitácora -->
+
+            <article class="tarjeta">
+
+                <h3>Avances del cómputo</h3>
+
+                @if (bitacora(); as b) {
+
+                    <p class="etiqueta">Temas</p>
+                    <p class="texto">{{ b.temas }}</p>
+
+                    <p class="etiqueta">Avances</p>
+                    <p class="texto">{{ b.avances }}</p>
+
+                    @if (b.observaciones) {
+                        <p class="etiqueta">Observaciones</p>
+                        <p class="texto">{{ b.observaciones }}</p>
+                    }
+
+                    @if (b.calificacion !== null) {
+                        <p class="etiqueta">Calificación</p>
+                        <p class="texto"><strong>{{ b.calificacion }}</strong></p>
+                    }
+
+                } @else {
+
+                    <p class="mensaje-vacio">
+                        Tu docente aún no ha registrado avances para este cómputo.
+                    </p>
+
+                }
+
+            </article>
+
+        </div>
+
+    }
+
+</section>

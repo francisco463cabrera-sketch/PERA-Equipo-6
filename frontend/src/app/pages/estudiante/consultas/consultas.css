@@ -1,0 +1,75 @@
+
+.horarios {
+    border: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.horarios legend {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.horario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+}
+
+.horario.elegido {
+    border-color: var(--color-primario);
+    background-color: var(--color-seleccionado);
+}
+
+.horario input {
+    accent-color: var(--color-primario);
+}
+
+.campo {
+    margin-bottom: 16px;
+}
+
+.campo label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.campo textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.campo textarea:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+.mensaje-error {
+    margin-bottom: 12px;
+}
+
+.exito {
+    margin-top: 14px;
+}
+
+.tabla .btn-secundario {
+    padding: 6px 12px;
+    font-size: 13px;
+}

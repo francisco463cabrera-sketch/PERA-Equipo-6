@@ -1,0 +1,53 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Temarios</h2>
+        <p>Documentos PDF publicados para tu grupo.</p>
+    </div>
+
+    @if (!datos.tutor()) {
+
+        <p class="mensaje-info">
+            Los temarios se habilitan cuando tengas un grupo asignado.
+        </p>
+
+    } @else {
+
+        @if (mensaje()) {
+            <p class="mensaje-info" role="status">{{ mensaje() }}</p>
+        }
+
+        @for (temario of datos.temarios(); track temario.id) {
+
+            <article class="tarjeta temario">
+
+                <i class="bi bi-file-earmark-pdf icono" aria-hidden="true"></i>
+
+                <div class="texto">
+                    <h3>{{ temario.titulo }}</h3>
+                    <p class="dato">
+                        Publicado el {{ temario.fechaPublicacion | date: 'dd/MM/yyyy' }}
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-primario"
+                    (click)="descargar(temario)"
+                >
+                    <i class="bi bi-download"></i>
+                    Descargar
+                </button>
+
+            </article>
+
+        } @empty {
+
+            <p class="mensaje-info">Aún no hay temarios publicados.</p>
+
+        }
+
+    }
+
+</section>

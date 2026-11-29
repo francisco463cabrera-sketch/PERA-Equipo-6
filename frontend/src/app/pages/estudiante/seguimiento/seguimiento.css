@@ -1,0 +1,48 @@
+
+.selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pestana {
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--color-panel);
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.pestana:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.pestana.activa {
+    background-color: var(--color-primario);
+    border-color: var(--color-primario);
+    color: #ffffff;
+}
+
+.porcentaje {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--color-primario);
+}
+
+.etiqueta {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--color-texto-secundario);
+    margin-top: 12px;
+}
+
+.texto {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
