@@ -1,0 +1,24 @@
+# Visual Studio y C# .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+
+# Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Archivos temporales
+*.log
+*.tmp
