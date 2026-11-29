@@ -1,9 +1,23 @@
+
 import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+import { Sidebar } from '../../shared/sidebar/sidebar';
+import { Header } from '../../shared/header/header';
 
 @Component({
-  imports: [],
-  selector: 'app-coordinador-layout',
-  styleUrl: './coordinador-layout.css',
-  templateUrl: './coordinador-layout.html',
+    selector: 'app-coordinador-layout',
+
+    imports: [
+        Sidebar,
+        Header,
+        RouterOutlet
+    ],
+
+    templateUrl: './coordinador-layout.html',
+    styleUrl: './coordinador-layout.css'
 })
-export class CoordinadorLayout {}
+
+export class CoordinadorLayout {
+
+}

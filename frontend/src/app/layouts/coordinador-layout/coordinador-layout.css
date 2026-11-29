@@ -1,0 +1,78 @@
+
+
+
+:host {
+    display: block;
+    min-height: 100vh;
+}
+
+/* Estructura general */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--color-fondo);
+}
+
+/* Menu lateral */
+
+app-sidebar {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* Seccion principal */
+
+.seccion-principal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Encabezado */
+
+app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Contenido de las paginas */
+
+.contenido {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 1024px) {
+
+    .contenido {
+        padding: 20px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .contenido {
+        padding: 15px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .contenido {
+        padding: 10px;
+    }
+
+}

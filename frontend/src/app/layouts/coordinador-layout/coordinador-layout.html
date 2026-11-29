@@ -1,1 +1,26 @@
-<p>coordinador-layout works!</p>
+
+<div class="layout">
+
+    <!-- Menu lateral -->
+
+    <app-sidebar></app-sidebar>
+
+    <!-- Seccion principal -->
+
+    <div class="seccion-principal">
+
+        <!-- Encabezado superior -->
+
+        <app-header></app-header>
+
+        <!-- Contenido dinamico -->
+
+        <main class="contenido">
+
+            <router-outlet></router-outlet>
+
+        </main>
+
+    </div>
+
+</div>
