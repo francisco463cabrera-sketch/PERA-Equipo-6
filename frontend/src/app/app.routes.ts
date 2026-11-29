@@ -1,5 +1,6 @@
 
 
+
 import { Routes } from '@angular/router';
 
 // Componente de inicio de sesion
@@ -171,8 +172,4 @@ export const routes: Routes = [
     }
 
 ];
-
-
-
-
 
