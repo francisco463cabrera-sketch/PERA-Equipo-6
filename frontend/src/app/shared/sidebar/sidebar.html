@@ -1,0 +1,74 @@
+
+<aside class="sidebar">
+
+    <!-- Identidad institucional -->
+
+    <div class="identidad">
+
+        <img
+            src="imagenes/logo-ues-blanco.png"
+            alt="Escudo UES"
+            class="logo"
+        >
+
+        <div>
+            <h2>Sistema PERA</h2>
+            <p>UES - FMO</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <p class="titulo-menu">COORDINADOR</p>
+
+    <!-- Menú de navegación -->
+
+    <nav class="menu" aria-label="Menú del coordinador">
+
+        @for (opcion of opciones; track opcion.ruta) {
+
+            <a
+                [routerLink]="opcion.ruta"
+                routerLinkActive="activo"
+                [routerLinkActiveOptions]="{ exact: true }"
+            >
+
+                <i
+                    [class]="'bi ' + opcion.icono"
+                    aria-hidden="true"
+                ></i>
+
+                <span>{{ opcion.nombre }}</span>
+
+            </a>
+
+        }
+
+    </nav>
+
+    <!-- Parte inferior -->
+
+    <div class="parte-inferior">
+
+        <hr>
+
+        <button
+            class="btn-salir"
+            type="button"
+            (click)="cerrarSesion()"
+        >
+
+            <i class="bi bi-box-arrow-right"></i>
+
+            <span>Cerrar sesión</span>
+
+        </button>
+
+        <footer>
+            Sistema PERA © 2026
+        </footer>
+
+    </div>
+
+</aside>

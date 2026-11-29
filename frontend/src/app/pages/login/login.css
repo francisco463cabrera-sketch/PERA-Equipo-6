@@ -8,7 +8,7 @@
 
 .contenedor-login {
     min-height: 100vh;
-    background-color: #474d53;
+    background-color: var(--color-fondo);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -21,9 +21,12 @@
 .tarjeta-login {
     width: 100%;
     max-width: 630px;
-    background-color: #242629;
+    background-color: var(--color-panel);
     padding: 40px 60px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.50);
+    border-radius: var(--radio-borde);
+    border: 1px solid var(--color-borde);
+    border-top: 6px solid var(--color-primario);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
 }
 
 /* Encabezado institucional */
@@ -38,41 +41,44 @@
     height: auto;
     object-fit: contain;
     margin-bottom: 15px;
+    padding: 12px;
+    background-color: var(--color-primario);
+    border-radius: var(--radio-borde);
 }
 
 .encabezado h2 {
-    color: #ffffff;
+    color: var(--color-primario);
     font-size: 20px;
     font-weight: 600;
     margin-bottom: 6px;
 }
 
 .encabezado p {
-    color: #bfc1c4;
+    color: var(--color-texto-secundario);
     font-size: 14px;
     margin-bottom: 18px;
 }
 
 .encabezado h3 {
-    color: #ffffff;
+    color: var(--color-texto);
     font-size: 22px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 /* Separador */
 
 hr {
     border: none;
-    border-top: 1px solid #414449;
+    border-top: 1px solid var(--color-borde);
     margin: 25px 0;
 }
 
 /* Título del formulario */
 
 h1 {
-    color: #ffffff;
-    font-size: 30px;
-    font-weight: 500;
+    color: var(--color-texto);
+    font-size: 28px;
+    font-weight: 600;
     margin-bottom: 30px;
 }
 
@@ -84,7 +90,7 @@ h1 {
 
 .campo label {
     display: block;
-    color: #ffffff;
+    color: var(--color-texto);
     font-size: 15px;
     font-weight: bold;
     margin-bottom: 10px;
@@ -94,27 +100,29 @@ h1 {
 .campo select {
     width: 100%;
     padding: 13px 15px;
-    background-color: #1f2225;
-    border: 1px solid #45484b;
-    border-bottom: 1px solid #a6a6a6;
-    border-radius: 5px;
-    color: #ffffff;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    color: var(--color-texto);
     font-size: 15px;
     outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
 }
 
 .campo input::placeholder {
-    color: #999da2;
+    color: var(--color-texto-secundario);
 }
 
 .campo input:focus,
 .campo select:focus {
-    border-color: #a83b46;
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
 }
 
 .campo select {
     cursor: pointer;
-    color-scheme: dark;
+    color-scheme: light;
 }
 
 /* Contraseña */
@@ -134,23 +142,24 @@ h1 {
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #d1d1d1;
+    color: var(--color-primario);
     font-size: 13px;
+    font-weight: bold;
     cursor: pointer;
 }
 
 .btn-ver:hover {
-    color: #ffffff;
+    color: var(--color-hover);
 }
 
 /* Botón principal */
 
 .btn-login {
     width: 100%;
-    background-color: #65000b;
-    color: #ffffff;
+    background-color: var(--color-primario);
+    color: #FFFFFF;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radio-borde);
     padding: 17px;
     margin-top: 10px;
     font-size: 17px;
@@ -160,7 +169,7 @@ h1 {
 }
 
 .btn-login:hover:not(:disabled) {
-    background-color: #850012;
+    background-color: var(--color-hover);
 }
 
 .btn-login:disabled {
@@ -168,16 +177,16 @@ h1 {
     cursor: not-allowed;
 }
 
-/* Mensajes */
+/* Mensajes del sistema */
 
 .mensaje {
-    background-color: #353033;
-    border-left: 3px solid #ae4854;
+    background-color: var(--color-seleccionado);
+    border-left: 3px solid var(--color-primario);
     padding: 12px;
     margin-bottom: 15px;
-    color: #f1d0d0;
+    color: var(--color-primario);
     font-size: 14px;
-    border-radius: 4px;
+    border-radius: var(--radio-borde);
 }
 
 /* Registro de estudiantes */
@@ -189,7 +198,7 @@ h1 {
 }
 
 .registro p {
-    color: #c4c4c4;
+    color: var(--color-texto-secundario);
     margin-bottom: 8px;
 }
 
@@ -197,7 +206,7 @@ h1 {
     background: none;
     border: none;
     padding: 0;
-    color: #ffffff;
+    color: var(--color-primario);
     text-decoration: underline;
     font-weight: bold;
     cursor: pointer;
@@ -205,25 +214,25 @@ h1 {
 }
 
 .enlace-registro:hover {
-    color: #e8b8bc;
+    color: var(--color-hover);
 }
 
 /* Pie de tarjeta */
 
 .pie-tarjeta {
-    border-top: 1px solid #414449;
+    border-top: 1px solid var(--color-borde);
     margin-top: 28px;
     padding-top: 18px;
     text-align: center;
     font-size: 12px;
-    color: #a9a9a9;
+    color: var(--color-texto-secundario);
 }
 
 /* Pie de página */
 
 .pie-pagina {
     margin-top: 20px;
-    color: #d0d0d0;
+    color: var(--color-texto-secundario);
     font-size: 12px;
     text-align: center;
 }

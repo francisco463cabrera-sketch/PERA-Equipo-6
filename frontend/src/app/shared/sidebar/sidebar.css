@@ -1,0 +1,177 @@
+
+:host {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Contenedor principal */
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background-color: var(--color-menu);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+}
+
+/* Identidad institucional */
+
+.identidad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+}
+
+.logo {
+    width: 45px;
+    height: auto;
+    object-fit: contain;
+}
+
+.identidad h2 {
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.identidad p {
+    color: #e5c2cb;
+    font-size: 12px;
+}
+
+/* Separadores */
+
+hr {
+    border: none;
+    border-top: 1px solid #a32638;
+    margin: 15px 0;
+}
+
+/* Título del menú */
+
+.titulo-menu {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #e5c2cb;
+    margin: 12px 10px;
+}
+
+/* Navegación */
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: var(--radio-borde);
+    transition: background-color 0.2s;
+}
+
+.menu a i {
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+}
+
+/* Efectos del menú */
+
+.menu a:hover {
+    background-color: var(--color-hover);
+}
+
+.menu a.activo {
+    background-color: var(--color-primario);
+    font-weight: bold;
+}
+
+.menu a:focus-visible,
+.btn-salir:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Parte inferior */
+
+.parte-inferior {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+/* Cerrar sesión */
+
+.btn-salir {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 12px;
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    font-size: 14px;
+    text-align: left;
+}
+
+.btn-salir i {
+    font-size: 18px;
+}
+
+.btn-salir:hover {
+    background-color: var(--color-hover);
+}
+
+/* Pie del menú */
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 11px;
+    color: #e5c2cb;
+}
+
+/* Diseño responsivo */
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        width: 65px;
+        padding: 15px 8px;
+    }
+
+    .identidad {
+        justify-content: center;
+    }
+
+    .logo {
+        width: 35px;
+    }
+
+    .identidad div,
+    .titulo-menu,
+    .menu a span,
+    .btn-salir span,
+    footer {
+        display: none;
+    }
+
+    .menu a,
+    .btn-salir {
+        justify-content: center;
+        padding: 12px 8px;
+    }
+
+}

@@ -1,0 +1,251 @@
+
+
+:host {
+    display: block;
+}
+
+/* Encabezado principal */
+
+.header {
+    min-height: 80px;
+    width: 100%;
+    background-color: var(--color-panel);
+    border-bottom: 1px solid var(--color-borde);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 30px;
+}
+
+/* Titulo del panel */
+
+.titulo-panel h1 {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--color-texto);
+    margin-bottom: 5px;
+}
+
+.titulo-panel p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+/* Opciones del encabezado */
+
+.opciones-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Notificaciones */
+
+.contenedor-notificaciones {
+    position: relative;
+}
+
+.btn-notificaciones {
+    background-color: transparent;
+    color: var(--color-primario);
+    border: none;
+    font-size: 23px;
+    padding: 10px;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+}
+
+.btn-notificaciones:hover {
+    background-color: var(--color-seleccionado);
+}
+
+/* Separador vertical */
+
+.separador {
+    width: 1px;
+    height: 35px;
+    background-color: var(--color-borde);
+}
+
+/* Perfil del usuario */
+
+.contenedor-perfil {
+    position: relative;
+}
+
+.btn-perfil {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    padding: 6px;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+    color: var(--color-texto);
+}
+
+.btn-perfil:hover {
+    background-color: var(--color-campo);
+}
+
+/* Avatar */
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+}
+
+/* Datos del usuario */
+
+.datos-usuario {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 5px;
+}
+
+.datos-usuario strong {
+    font-size: 14px;
+    color: var(--color-texto);
+}
+
+.datos-usuario span {
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+}
+
+/* Menus desplegables */
+
+.menu-perfil,
+.panel-notificaciones {
+    position: absolute;
+    top: calc(100% + 15px);
+    right: 0;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+    z-index: 100;
+    padding: 16px;
+}
+
+.menu-perfil {
+    width: 250px;
+}
+
+.panel-notificaciones {
+    width: 300px;
+}
+
+.panel-notificaciones h3 {
+    font-size: 16px;
+    color: var(--color-texto);
+}
+
+.panel-notificaciones p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    text-align: center;
+    padding: 15px 0;
+}
+
+/* Informacion del perfil */
+
+.informacion-perfil strong {
+    color: var(--color-texto);
+    font-size: 14px;
+}
+
+.informacion-perfil p {
+    color: var(--color-texto-secundario);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Separadores horizontales */
+
+hr {
+    border: none;
+    border-top: 1px solid var(--color-borde);
+    margin: 15px 0;
+}
+
+/* Cerrar sesion */
+
+.btn-cerrar-sesion {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: none;
+    border: none;
+    border-radius: var(--radio-borde);
+    color: var(--color-primario);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-cerrar-sesion:hover {
+    background-color: var(--color-seleccionado);
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 768px) {
+
+    .header {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .titulo-panel h1 {
+        font-size: 17px;
+    }
+
+    .titulo-panel p {
+        font-size: 11px;
+    }
+
+    .opciones-header {
+        gap: 8px;
+    }
+
+    .datos-usuario,
+    .separador,
+    .btn-perfil > .bi-chevron-down {
+        display: none;
+    }
+
+    .avatar {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+    }
+
+    .btn-notificaciones {
+        font-size: 19px;
+        padding: 6px;
+    }
+
+    .panel-notificaciones {
+        position: fixed;
+        top: 85px;
+        right: 10px;
+        width: min(280px, calc(100vw - 20px));
+    }
+
+    .menu-perfil {
+        width: min(230px, calc(100vw - 20px));
+    }
+
+}

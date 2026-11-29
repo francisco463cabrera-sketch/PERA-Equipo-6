@@ -1,5 +1,14 @@
+
+
+/* Importar biblioteca de iconos */
+
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* Variables globales del sistema PERA */
+
 :root {
     /* Colores institucionales */
+
     --color-fondo: #F1F3F6;
     --color-panel: #FFFFFF;
     --color-campo: #F8F9FB;
@@ -12,7 +21,37 @@
     --color-seleccionado: #F9E8EC;
 
     /* Estándares generales */
+
     --fuente-principal: Arial, Helvetica, sans-serif;
     --radio-borde: 8px;
     --espaciado: 16px;
+}
+
+/* Reinicio de estilos */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Configuración general */
+
+html {
+    min-height: 100%;
+}
+
+body {
+    font-family: var(--fuente-principal);
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+}
+
+/* Tipografía de formularios */
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
 }

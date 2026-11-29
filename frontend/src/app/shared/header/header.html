@@ -1,0 +1,117 @@
+
+<header class="header">
+
+    <!-- Título del panel -->
+
+    <div class="titulo-panel">
+
+        <h1>Panel del coordinador</h1>
+
+        <p>Sistema de Gestión del PERA</p>
+
+    </div>
+
+    <!-- Opciones del usuario -->
+
+    <div class="opciones-header">
+
+        <!-- Notificaciones -->
+
+        <div class="contenedor-notificaciones">
+
+            <button
+                type="button"
+                class="btn-notificaciones"
+                (click)="alternarNotificaciones()"
+                aria-label="Notificaciones"
+                [attr.aria-expanded]="mostrarNotificaciones"
+            >
+
+                <i class="bi bi-bell"></i>
+
+            </button>
+
+            @if (mostrarNotificaciones) {
+
+                <div class="panel-notificaciones">
+
+                    <h3>Notificaciones</h3>
+
+                    <hr>
+
+                    <p>No hay notificaciones nuevas.</p>
+
+                </div>
+
+            }
+
+        </div>
+
+        <div class="separador"></div>
+
+        <!-- Perfil del usuario -->
+
+        <div class="contenedor-perfil">
+
+            <button
+                type="button"
+                class="btn-perfil"
+                (click)="alternarPerfil()"
+                [attr.aria-expanded]="mostrarPerfil"
+            >
+
+                <div class="avatar">
+
+                    <i class="bi bi-person-fill"></i>
+
+                </div>
+
+                <div class="datos-usuario">
+
+                    <strong>Coordinador</strong>
+
+                    <span>UES - FMO</span>
+
+                </div>
+
+                <i class="bi bi-chevron-down"></i>
+
+            </button>
+
+            <!-- Menú desplegable -->
+
+            @if (mostrarPerfil) {
+
+                <div class="menu-perfil">
+
+                    <div class="informacion-perfil">
+
+                        <strong>Coordinador de carrera</strong>
+
+                        <p>Universidad de El Salvador</p>
+
+                    </div>
+
+                    <hr>
+
+                    <button
+                        type="button"
+                        class="btn-cerrar-sesion"
+                        (click)="cerrarSesion()"
+                    >
+
+                        <i class="bi bi-box-arrow-right"></i>
+
+                        Cerrar sesión
+
+                    </button>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</header>
