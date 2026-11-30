@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PERA.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0f4e817ee1e7a59ab9d573d8f02445a88af3b67d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+510e0fd1a696ace6f127e76df8e9faeafadb345d")]
 [assembly: System.Reflection.AssemblyProductAttribute("PERA.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PERA.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
