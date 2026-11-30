@@ -164,6 +164,56 @@ export const routes: Routes = [
         ]
     },
 
+    // Modulo del docente tutor
+
+    {
+        path: 'docente',
+        loadComponent: () =>
+            import('./layouts/docente-layout/docente-layout')
+                .then(m => m.DocenteLayout),
+        children: [
+
+            { path: '', redirectTo: 'inicio', pathMatch: 'full' },
+
+            {
+                path: 'inicio',
+                loadComponent: () =>
+                    import('./pages/docente/inicio/inicio').then(m => m.InicioDocente)
+            },
+
+            {
+                path: 'grupo',
+                loadComponent: () =>
+                    import('./pages/docente/grupo/grupo').then(m => m.GrupoDocente)
+            },
+
+            {
+                path: 'asistencia',
+                loadComponent: () =>
+                    import('./pages/docente/asistencia/asistencia').then(m => m.AsistenciaDocente)
+            },
+
+            {
+                path: 'seguimiento',
+                loadComponent: () =>
+                    import('./pages/docente/seguimiento/seguimiento').then(m => m.SeguimientoDocente)
+            },
+
+            {
+                path: 'consultas',
+                loadComponent: () =>
+                    import('./pages/docente/consultas/consultas').then(m => m.ConsultasDocente)
+            },
+
+            {
+                path: 'temarios',
+                loadComponent: () =>
+                    import('./pages/docente/temarios/temarios').then(m => m.TemariosDocente)
+            }
+
+        ]
+    },
+
     // Ruta no encontrada
 
     {

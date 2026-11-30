@@ -56,11 +56,20 @@ export class Login {
 
         }
 
-        // Provisional: sin API, el estudiante entra directo a su panel //API
+        // Provisional: sin API, cada rol entra directo a su panel //API
+        // Con la API, el rol lo define la respuesta del servidor y no el selector.
 
         if (this.rol === 'ESTUDIANTE') {
 
             this.router.navigate(['/estudiante/inicio']);
+
+            return;
+
+        }
+
+        if (this.rol === 'DOCENTE') {
+
+            this.router.navigate(['/docente/inicio']);
 
             return;
 

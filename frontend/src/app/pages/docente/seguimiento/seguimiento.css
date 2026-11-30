@@ -1,0 +1,88 @@
+
+/* Selector de cómputo */
+
+.selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pestana {
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--color-panel);
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.pestana:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.pestana.activa {
+    background-color: var(--color-primario);
+    border-color: var(--color-primario);
+    color: #ffffff;
+}
+
+/* Tabla de estudiantes */
+
+.tabla .btn-secundario {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.fila-elegida {
+    background-color: var(--color-seleccionado);
+}
+
+/* Formulario */
+
+.campo {
+    margin-bottom: 16px;
+}
+
+.campo-corto {
+    max-width: 240px;
+}
+
+.campo label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.campo textarea,
+.campo select,
+.campo input {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    outline: none;
+}
+
+.campo textarea {
+    resize: vertical;
+}
+
+.campo textarea:focus,
+.campo select:focus,
+.campo input:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+.mensaje-error {
+    margin-bottom: 12px;
+}
+
+.exito {
+    margin-top: 14px;
+}

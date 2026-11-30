@@ -1,0 +1,129 @@
+
+/* Selector de cómputo */
+
+.selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pestana {
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--color-panel);
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.pestana:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.pestana.activa {
+    background-color: var(--color-primario);
+    border-color: var(--color-primario);
+    color: #ffffff;
+}
+
+/* Formulario de nueva clase */
+
+.fila-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.campo {
+    margin-bottom: 8px;
+}
+
+.campo label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.campo input {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    outline: none;
+}
+
+.campo input:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+.mensaje-error {
+    margin-bottom: 12px;
+}
+
+/* Lista de clases */
+
+.lista-clases {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.clase {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    text-align: left;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    color: var(--color-texto);
+    cursor: pointer;
+}
+
+.clase:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.clase.elegida {
+    border-color: var(--color-primario);
+    background-color: var(--color-seleccionado);
+}
+
+/* Asistencia de la clase abierta */
+
+.acciones {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.acciones .btn-secundario {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+.casilla {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primario);
+    cursor: pointer;
+}
+
+.guardar {
+    margin-top: 16px;
+}
+
+.exito {
+    margin-top: 14px;
+}

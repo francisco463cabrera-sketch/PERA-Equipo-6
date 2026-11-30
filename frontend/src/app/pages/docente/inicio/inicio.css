@@ -1,0 +1,14 @@
+
+.numero {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--color-primario);
+}
+
+.ver-todos {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-primario);
+}

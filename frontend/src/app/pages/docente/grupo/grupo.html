@@ -1,0 +1,94 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Mi grupo</h2>
+        <p>
+            Estudiantes del Grupo {{ datos.perfil().numeroGrupo }}
+            ({{ datos.estudiantes().length }} en total).
+        </p>
+    </div>
+
+    <article class="tarjeta">
+
+        <!-- Buscador -->
+
+        <div class="campo">
+
+            <label for="buscar">Buscar estudiante</label>
+
+            <input
+                id="buscar"
+                name="buscar"
+                type="search"
+                placeholder="Nombre o carnet"
+                [ngModel]="filtro()"
+                (ngModelChange)="filtro.set($event)"
+            >
+
+        </div>
+
+        @if (estudiantesFiltrados().length === 0) {
+
+            <p class="mensaje-vacio">No se encontraron estudiantes.</p>
+
+        } @else {
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Carnet</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>CUM</th>
+                            <th>UV</th>
+                            <th>Asistencia</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (e of estudiantesFiltrados(); track e.id) {
+
+                            <!-- Asistencia acumulada de todos los cómputos -->
+                            @let asistencia = datos.resumenAsistencia(e.id);
+
+                            <tr>
+                                <td>{{ e.carnet }}</td>
+                                <td>{{ e.nombre }}</td>
+                                <td>{{ e.correo }}</td>
+                                <td>{{ e.telefono ?? '—' }}</td>
+                                <td>{{ e.cum ?? '—' }}</td>
+                                <td>{{ e.uv ?? '—' }}</td>
+                                <td>
+                                    @if (asistencia.porcentaje !== null) {
+                                        <span
+                                            class="insignia"
+                                            [class.ok]="asistencia.porcentaje >= 80"
+                                            [class.alerta]="asistencia.porcentaje < 80"
+                                        >
+                                            {{ asistencia.porcentaje }} %
+                                        </span>
+                                    } @else {
+                                        <span class="insignia gris">Sin datos</span>
+                                    }
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+    </article>
+
+</section>

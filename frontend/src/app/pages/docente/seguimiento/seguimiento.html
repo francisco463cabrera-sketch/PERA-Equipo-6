@@ -1,0 +1,171 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Seguimiento académico</h2>
+        <p>Registra los temas, avances y calificación de cada estudiante por cómputo.</p>
+    </div>
+
+    <!-- Selector de cómputo -->
+
+    <div class="selector" role="tablist" aria-label="Cómputos">
+
+        @for (c of datos.computos; track c.id) {
+
+            <button
+                type="button"
+                role="tab"
+                class="pestana"
+                [class.activa]="c.id === idComputo()"
+                [attr.aria-selected]="c.id === idComputo()"
+                (click)="seleccionarComputo(c.id)"
+            >
+                Cómputo {{ c.numero }}
+            </button>
+
+        }
+
+    </div>
+
+    <!-- Estado de la bitácora de cada estudiante -->
+
+    <article class="tarjeta">
+
+        <h3>Estudiantes del grupo</h3>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla">
+
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Bitácora</th>
+                        <th>Calificación</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @for (e of datos.estudiantes(); track e.id) {
+
+                        @let bitacora = datos.bitacoraDe(idComputo(), e.id);
+
+                        <tr [class.fila-elegida]="e.id === idEstudiante()">
+                            <td>{{ e.nombre }}</td>
+                            <td>
+                                <span class="insignia" [class.ok]="!!bitacora" [class.alerta]="!bitacora">
+                                    {{ bitacora ? 'Registrada' : 'Pendiente' }}
+                                </span>
+                            </td>
+                            <td>{{ bitacora?.calificacion ?? '—' }}</td>
+                            <td>
+                                <button
+                                    type="button"
+                                    class="btn-secundario"
+                                    (click)="seleccionarEstudiante(e.id)"
+                                >
+                                    {{ bitacora ? 'Editar' : 'Registrar' }}
+                                </button>
+                            </td>
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    <!-- Formulario de la bitácora -->
+
+    <article class="tarjeta">
+
+        <h3>
+            @if (estudianteElegido(); as e) {
+                Bitácora de {{ e.nombre }}
+            } @else {
+                Bitácora
+            }
+        </h3>
+
+        <div class="campo">
+
+            <label for="estudiante">Estudiante</label>
+
+            <select
+                id="estudiante"
+                name="estudiante"
+                [ngModel]="idEstudiante()"
+                (ngModelChange)="seleccionarEstudiante($event)"
+            >
+
+                <option [ngValue]="null">Selecciona un estudiante</option>
+
+                @for (e of datos.estudiantes(); track e.id) {
+                    <option [ngValue]="e.id">{{ e.carnet }} · {{ e.nombre }}</option>
+                }
+
+            </select>
+
+        </div>
+
+        @if (idEstudiante() !== null) {
+
+            <div class="campo">
+                <label for="temas">Temas desarrollados</label>
+                <textarea id="temas" name="temas" rows="2" [(ngModel)]="temas"></textarea>
+            </div>
+
+            <div class="campo">
+                <label for="avances">Avances del estudiante</label>
+                <textarea id="avances" name="avances" rows="3" [(ngModel)]="avances"></textarea>
+            </div>
+
+            <div class="campo">
+                <label for="observaciones">Observaciones (opcional)</label>
+                <textarea id="observaciones" name="observaciones" rows="2" [(ngModel)]="observaciones"></textarea>
+            </div>
+
+            <div class="campo campo-corto">
+                <label for="calificacion">Calificación (0 a 10, opcional)</label>
+                <input
+                    id="calificacion"
+                    name="calificacion"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    [(ngModel)]="calificacion"
+                >
+            </div>
+
+            @if (error()) {
+                <p class="mensaje-error" role="alert">{{ error() }}</p>
+            }
+
+            <button type="button" class="btn-primario" (click)="guardar()">
+                Guardar bitácora
+            </button>
+
+            @if (exito()) {
+                <p class="mensaje-info exito" role="status">{{ exito() }}</p>
+            }
+
+        } @else {
+
+            <p class="mensaje-vacio">Elige un estudiante para registrar su bitácora.</p>
+
+            @if (error()) {
+                <p class="mensaje-error" role="alert">{{ error() }}</p>
+            }
+
+        }
+
+    </article>
+
+</section>

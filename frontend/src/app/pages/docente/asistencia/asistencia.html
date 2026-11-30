@@ -1,0 +1,246 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Asistencia</h2>
+        <p>Registra las clases de tu grupo y la asistencia de cada estudiante.</p>
+    </div>
+
+    <!-- Selector de cómputo -->
+
+    <div class="selector" role="tablist" aria-label="Cómputos">
+
+        @for (c of datos.computos; track c.id) {
+
+            <button
+                type="button"
+                role="tab"
+                class="pestana"
+                [class.activa]="c.id === idComputo()"
+                [attr.aria-selected]="c.id === idComputo()"
+                (click)="seleccionarComputo(c.id)"
+            >
+                Cómputo {{ c.numero }}
+            </button>
+
+        }
+
+    </div>
+
+    @if (computo(); as c) {
+        <p class="dato">
+            Del {{ c.fechaInicio | date: 'dd/MM/yyyy' }}
+            al {{ c.fechaFin | date: 'dd/MM/yyyy' }}
+        </p>
+    }
+
+    <!-- Nueva clase -->
+
+    <article class="tarjeta">
+
+        <h3>Registrar una clase</h3>
+
+        <div class="fila-campos">
+
+            <div class="campo">
+                <label for="fecha">Fecha</label>
+                <input
+                    id="fecha"
+                    name="fecha"
+                    type="date"
+                    [min]="computo()?.fechaInicio ?? ''"
+                    [max]="computo()?.fechaFin ?? ''"
+                    [(ngModel)]="fecha"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="horaInicio">Hora de inicio</label>
+                <input id="horaInicio" name="horaInicio" type="time" [(ngModel)]="horaInicio">
+            </div>
+
+            <div class="campo">
+                <label for="horaFin">Hora de fin</label>
+                <input id="horaFin" name="horaFin" type="time" [(ngModel)]="horaFin">
+            </div>
+
+        </div>
+
+        @if (error()) {
+            <p class="mensaje-error" role="alert">{{ error() }}</p>
+        }
+
+        <button type="button" class="btn-primario" (click)="crearClase()">
+            Registrar clase
+        </button>
+
+    </article>
+
+    <!-- Clases del cómputo -->
+
+    <article class="tarjeta">
+
+        <h3>Clases del cómputo</h3>
+
+        @if (clases().length === 0) {
+
+            <p class="mensaje-vacio">No hay clases registradas en este cómputo.</p>
+
+        } @else {
+
+            <div class="lista-clases">
+
+                @for (clase of clases(); track clase.id) {
+
+                    <button
+                        type="button"
+                        class="clase"
+                        [class.elegida]="clase.id === idClase()"
+                        (click)="abrirClase(clase)"
+                    >
+
+                        <span>
+                            {{ clase.fecha | date: 'dd/MM/yyyy' }}
+                            · {{ clase.horaInicio }} a {{ clase.horaFin }}
+                        </span>
+
+                        <span class="insignia" [class.ok]="datos.claseRegistrada(clase.id)" [class.alerta]="!datos.claseRegistrada(clase.id)">
+                            {{ datos.claseRegistrada(clase.id) ? 'Registrada' : 'Sin registrar' }}
+                        </span>
+
+                    </button>
+
+                }
+
+            </div>
+
+        }
+
+    </article>
+
+    <!-- Asistencia de la clase abierta -->
+
+    @if (claseAbierta(); as clase) {
+
+        <article class="tarjeta">
+
+            <h3>
+                Asistencia del {{ clase.fecha | date: 'dd/MM/yyyy' }}
+                ({{ clase.horaInicio }} a {{ clase.horaFin }})
+            </h3>
+
+            <div class="acciones">
+
+                <button type="button" class="btn-secundario" (click)="marcarTodos(true)">
+                    Todos presentes
+                </button>
+
+                <button type="button" class="btn-secundario" (click)="marcarTodos(false)">
+                    Todos ausentes
+                </button>
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Carnet</th>
+                            <th>Estudiante</th>
+                            <th>Asistió</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (e of datos.estudiantes(); track e.id) {
+
+                            <tr>
+                                <td>{{ e.carnet }}</td>
+                                <td>{{ e.nombre }}</td>
+                                <td>
+                                    <input
+                                        type="checkbox"
+                                        class="casilla"
+                                        [attr.aria-label]="'Asistencia de ' + e.nombre"
+                                        [checked]="presentes()[e.id]"
+                                        (change)="alternar(e.id)"
+                                    >
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <button type="button" class="btn-primario guardar" (click)="guardar()">
+                Guardar asistencia
+            </button>
+
+            @if (exito()) {
+                <p class="mensaje-info exito" role="status">{{ exito() }}</p>
+            }
+
+        </article>
+
+    }
+
+    <!-- Resumen por estudiante en el cómputo -->
+
+    <article class="tarjeta">
+
+        <h3>Resumen del cómputo</h3>
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla">
+
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Clases asistidas</th>
+                        <th>Porcentaje</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @for (e of datos.estudiantes(); track e.id) {
+
+                        @let resumen = datos.resumenAsistencia(e.id, idComputo());
+
+                        <tr>
+                            <td>{{ e.nombre }}</td>
+                            <td>{{ resumen.asistidas }} de {{ resumen.total }}</td>
+                            <td>
+                                @if (resumen.porcentaje !== null) {
+                                    <span
+                                        class="insignia"
+                                        [class.ok]="resumen.porcentaje >= 80"
+                                        [class.alerta]="resumen.porcentaje < 80"
+                                    >
+                                        {{ resumen.porcentaje }} %
+                                    </span>
+                                } @else {
+                                    <span class="insignia gris">Sin datos</span>
+                                }
+                            </td>
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+</section>

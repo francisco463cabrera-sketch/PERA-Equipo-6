@@ -1,0 +1,32 @@
+
+<div class="estructura">
+
+    <!-- Menú lateral del docente -->
+
+    <app-sidebar
+        [opciones]="opciones"
+        tituloMenu="DOCENTE TUTOR"
+    />
+
+    <div class="contenido">
+
+        <!-- Encabezado con los datos del docente -->
+
+        <app-header
+            titulo="Panel del docente tutor"
+            [usuario]="datos.perfil().nombre"
+            [detalle]="'Grupo ' + datos.perfil().numeroGrupo"
+            cargo="Docente tutor"
+        />
+
+        <!-- Contenido dinámico de cada página -->
+
+        <main class="principal">
+
+            <router-outlet />
+
+        </main>
+
+    </div>
+
+</div>

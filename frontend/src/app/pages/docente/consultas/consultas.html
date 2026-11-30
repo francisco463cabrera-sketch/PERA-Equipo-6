@@ -1,0 +1,189 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Consultas académicas</h2>
+        <p>Publica tus horarios de atención y gestiona las consultas de tu grupo.</p>
+    </div>
+
+    @if (exito()) {
+        <p class="mensaje-info exito" role="status">{{ exito() }}</p>
+    }
+
+    <!-- Registrar o modificar horario (RF-18) -->
+
+    <article class="tarjeta">
+
+        <h3>{{ idEdicion() === null ? 'Publicar un horario' : 'Modificar horario' }}</h3>
+
+        <div class="fila-campos">
+
+            <div class="campo">
+                <label for="fecha">Fecha</label>
+                <input id="fecha" name="fecha" type="date" [min]="hoy" [(ngModel)]="fecha">
+            </div>
+
+            <div class="campo">
+                <label for="horaInicio">Hora de inicio</label>
+                <input id="horaInicio" name="horaInicio" type="time" [(ngModel)]="horaInicio">
+            </div>
+
+            <div class="campo">
+                <label for="horaFin">Hora de fin</label>
+                <input id="horaFin" name="horaFin" type="time" [(ngModel)]="horaFin">
+            </div>
+
+        </div>
+
+        @if (error()) {
+            <p class="mensaje-error" role="alert">{{ error() }}</p>
+        }
+
+        <div class="acciones">
+
+            <button type="button" class="btn-primario" (click)="guardarHorario()">
+                {{ idEdicion() === null ? 'Publicar horario' : 'Guardar cambios' }}
+            </button>
+
+            @if (idEdicion() !== null) {
+                <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+                    Cancelar edición
+                </button>
+            }
+
+        </div>
+
+    </article>
+
+    <!-- Mis horarios -->
+
+    <article class="tarjeta">
+
+        <h3>Mis horarios</h3>
+
+        @if (horarios().length === 0) {
+
+            <p class="mensaje-vacio">No tienes horarios publicados.</p>
+
+        } @else {
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (h of horarios(); track h.id) {
+
+                            <tr>
+                                <td>{{ h.fecha | date: 'dd/MM/yyyy' }}</td>
+                                <td>{{ h.horaInicio }} a {{ h.horaFin }}</td>
+                                <td>
+                                    <span class="insignia" [class.alerta]="h.reservada" [class.ok]="!h.reservada">
+                                        {{ h.reservada ? 'Reservado' : 'Libre' }}
+                                    </span>
+                                </td>
+                                <td class="acciones">
+                                    @if (!h.reservada) {
+                                        <button type="button" class="btn-secundario" (click)="editarHorario(h)">
+                                            Modificar
+                                        </button>
+                                        <button type="button" class="btn-secundario" (click)="eliminarHorario(h)">
+                                            Retirar
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+    </article>
+
+    <!-- Consultas del grupo -->
+
+    <article class="tarjeta">
+
+        <h3>Consultas de mi grupo</h3>
+
+        @if (historial().length === 0) {
+
+            <p class="mensaje-vacio">Tus estudiantes aún no han agendado consultas.</p>
+
+        } @else {
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Estudiante</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (c of historial(); track c.id) {
+
+                            <tr>
+                                <td>{{ c.fecha | date: 'dd/MM/yyyy' }}</td>
+                                <td>{{ c.horaInicio }} a {{ c.horaFin }}</td>
+                                <td>{{ c.nombreEstudiante }}</td>
+                                <td>{{ c.motivo }}</td>
+                                <td>
+                                    <span
+                                        class="insignia"
+                                        [class.ok]="claseEstado(c.estado) === 'ok'"
+                                        [class.alerta]="claseEstado(c.estado) === 'alerta'"
+                                        [class.gris]="claseEstado(c.estado) === 'gris'"
+                                    >
+                                        {{ textoEstado(c.estado) }}
+                                    </span>
+                                </td>
+                                <td class="acciones">
+                                    @if (c.estado === 'AGENDADA') {
+                                        <button type="button" class="btn-primario" (click)="marcarRealizada(c)">
+                                            Realizada
+                                        </button>
+                                        <button type="button" class="btn-secundario" (click)="cancelar(c)">
+                                            Cancelar
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        }
+
+    </article>
+
+</section>

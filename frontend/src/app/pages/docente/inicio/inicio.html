@@ -1,0 +1,87 @@
+
+<section class="pagina">
+
+    <div class="pagina-titulo">
+        <h2>Hola, {{ datos.perfil().nombre }}</h2>
+        <p>Este es el resumen de tu grupo en el PERA.</p>
+    </div>
+
+    <div class="rejilla">
+
+        <!-- Datos del grupo -->
+
+        <article class="tarjeta">
+
+            <h3>Mi grupo</h3>
+
+            <p class="numero">{{ datos.estudiantes().length }}</p>
+
+            <p class="dato">
+                estudiantes en el <strong>Grupo {{ datos.perfil().numeroGrupo }}</strong>
+            </p>
+
+            <p class="dato">Ciclo: <strong>{{ datos.perfil().ciclo }}</strong></p>
+
+            <a routerLink="/docente/grupo" class="ver-todos">Ver estudiantes</a>
+
+        </article>
+
+        <!-- Asistencia del cómputo en curso -->
+
+        <article class="tarjeta">
+
+            <h3>Asistencia del grupo</h3>
+
+            @if (computoActual(); as computo) {
+
+                @if (asistenciaGrupo() !== null) {
+
+                    <p class="numero">{{ asistenciaGrupo() }} %</p>
+
+                    <p class="dato">Cómputo {{ computo.numero }}</p>
+
+                } @else {
+
+                    <p class="mensaje-vacio">
+                        Aún no registras asistencia en el cómputo {{ computo.numero }}.
+                    </p>
+
+                }
+
+            }
+
+            <a routerLink="/docente/asistencia" class="ver-todos">Registrar asistencia</a>
+
+        </article>
+
+        <!-- Próxima consulta -->
+
+        <article class="tarjeta">
+
+            <h3>Próxima consulta</h3>
+
+            @if (proximaConsulta(); as consulta) {
+
+                <p><strong>{{ consulta.fecha | date: 'dd/MM/yyyy' }}</strong></p>
+                <p class="dato">{{ consulta.horaInicio }} a {{ consulta.horaFin }}</p>
+                <p class="dato">{{ consulta.nombreEstudiante }}</p>
+                <p class="dato">{{ consulta.motivo }}</p>
+
+            } @else {
+
+                <p class="mensaje-vacio">No tienes consultas agendadas.</p>
+
+            }
+
+            <p class="dato">
+                Agendadas: <strong>{{ datos.consultasAgendadas() }}</strong>
+                · Horarios libres: <strong>{{ datos.horariosLibres() }}</strong>
+            </p>
+
+            <a routerLink="/docente/consultas" class="ver-todos">Gestionar consultas</a>
+
+        </article>
+
+    </div>
+
+</section>
