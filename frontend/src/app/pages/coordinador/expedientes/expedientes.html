@@ -1,1 +1,708 @@
-<p>expedientes works!</p>
+
+
+<section class="expedientes">
+
+    <!-- Encabezado -->
+
+    <div class="encabezado">
+
+        <h1>Expedientes académicos</h1>
+
+        <p>
+            Consulta y análisis de los récords
+            académicos de los estudiantes.
+        </p>
+
+    </div>
+
+    <!-- Aviso de demostracion -->
+
+    <p class="aviso-demo">
+
+        <i class="bi bi-info-circle"></i>
+
+        Modo demostración: datos académicos de prueba.
+
+    </p>
+
+    <!-- Tarjetas de resumen -->
+
+    <section class="resumen">
+
+        <article class="tarjeta">
+
+            <i class="bi bi-folder2-open"></i>
+
+            <h2>{{ estudiantes.length }}</h2>
+
+            <p>Expedientes registrados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-person-check"></i>
+
+            <h2>{{ totalCandidatos }}</h2>
+
+            <p>Candidatos al PERA</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-person-x"></i>
+
+            <h2>{{ totalNoCandidatos }}</h2>
+
+            <p>No candidatos</p>
+
+        </article>
+
+    </section>
+
+    <!-- Listado de expedientes -->
+
+    <section class="panel">
+
+        <h2>Estudiantes registrados</h2>
+
+        <!-- Buscador y filtros -->
+
+        <div class="filtros">
+
+            <div class="buscador">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    aria-label="Buscar estudiante"
+                    placeholder="Buscar por carnet o nombre..."
+                    [(ngModel)]="busqueda"
+                >
+
+            </div>
+
+            <select
+                aria-label="Filtrar por clasificación"
+                [(ngModel)]="filtro"
+            >
+
+                <option value="todos">
+                    Todos los estudiantes
+                </option>
+
+                <option value="candidato">
+                    Candidatos al PERA
+                </option>
+
+                <option value="no-candidato">
+                    No candidatos
+                </option>
+
+                <option value="revision">
+                    Requieren revisión
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- Tabla de estudiantes -->
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Carnet</th>
+                        <th>Estudiante</th>
+                        <th>CUM</th>
+                        <th>UV PERA</th>
+                        <th>Clasificación</th>
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                        estudiante of estudiantesFiltrados;
+                        track estudiante.id
+                    ) {
+
+                        <tr>
+
+                            <td>
+
+                                {{ estudiante.carnet }}
+
+                            </td>
+
+                            <td>
+
+                                {{ estudiante.nombre }}
+
+                            </td>
+
+                            <td class="cum">
+
+                                {{ estudiante.cum.toFixed(2) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ calcularUV(estudiante.cum) ?? '—' }}
+
+                            </td>
+
+                            <td>
+
+                                <span
+                                    class="estado"
+                                    [class.candidato]="clasificar(estudiante.cum, estudiante.avance) === 'Candidato'"
+                                    [class.no-candidato]="clasificar(estudiante.cum, estudiante.avance) === 'No candidato'"
+                                >
+
+                                    {{
+                                        clasificar(
+                                            estudiante.cum,
+                                            estudiante.avance
+                                        )
+                                    }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <button
+                                    type="button"
+                                    class="btn-ver"
+                                    (click)="verExpediente(estudiante)"
+                                >
+
+                                    <i class="bi bi-eye"></i>
+
+                                    Ver expediente
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td
+                                colspan="6"
+                                class="sin-resultados"
+                            >
+
+                                No se encontraron estudiantes.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="total-resultados">
+
+            Mostrando {{ estudiantesFiltrados.length }}
+            de {{ estudiantes.length }} expedientes.
+
+        </p>
+
+    </section>
+
+    <!-- Detalle del expediente -->
+
+    @if (estudianteSeleccionado; as estudiante) {
+
+        <section class="panel detalle">
+
+            <div class="encabezado-detalle">
+
+                <div>
+
+                    <h2>Detalle del expediente</h2>
+
+                    <p>{{ estudiante.nombre }}</p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-cerrar"
+                    aria-label="Cerrar expediente"
+                    (click)="cerrarExpediente()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <!-- Informacion academica -->
+
+            <h3>Información académica</h3>
+
+            <div class="datos-personales">
+
+                <div>
+
+                    <span>Carnet</span>
+
+                    <strong>{{ estudiante.carnet }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Estado académico</span>
+
+                    <strong>{{ estudiante.estado }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Carrera</span>
+
+                    <strong>{{ estudiante.carrera }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Plan de estudios</span>
+
+                    <strong>{{ estudiante.plan }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Modalidad</span>
+
+                    <strong>{{ estudiante.modalidad }}</strong>
+
+                </div>
+
+            </div>
+
+            <!-- Indicadores academicos -->
+
+            <h3>Resumen académico</h3>
+
+            <div class="indicadores">
+
+                <article>
+
+                    <span>CUM actual</span>
+
+                    <strong>
+
+                        {{ estudiante.cum.toFixed(2) }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Promedio</span>
+
+                    <strong>
+
+                        {{ estudiante.promedio }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Avance académico</span>
+
+                    <strong>
+
+                        {{ estudiante.avance }}%
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Materias cursadas</span>
+
+                    <strong>
+
+                        {{ estudiante.cursadas }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Materias aprobadas</span>
+
+                    <strong>
+
+                        {{ estudiante.aprobadas }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Materias reprobadas</span>
+
+                    <strong>
+
+                        {{ estudiante.reprobadas }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>UV acumuladas</span>
+
+                    <strong>
+
+                        {{ estudiante.uv }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>UM acumuladas</span>
+
+                    <strong>
+
+                        {{ estudiante.um }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>UV requeridas según CUM</span>
+
+                    <strong>
+
+                        {{ calcularUV(estudiante.cum) ?? '—' }}
+
+                    </strong>
+
+                </article>
+
+            </div>
+
+            <!-- Clasificacion del estudiante -->
+
+            <div class="resultado">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+
+                    <strong>
+
+                        {{
+                            clasificar(
+                                estudiante.cum,
+                                estudiante.avance
+                            )
+                        }}
+
+                    </strong>
+
+                    <p>
+
+                        Clasificación preliminar según el CUM
+                        y el avance académico registrado
+                        en el expediente.
+
+                    </p>
+
+                    <p>
+
+                        La clasificación como candidato no
+                        confirma su incorporación al PERA.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Historial de asignaturas -->
+
+            <h3>Historial de asignaturas</h3>
+
+            <p class="texto-secundario">
+
+                Muestra parcial de las asignaturas
+                registradas en el PDF.
+
+            </p>
+
+            <!-- Filtros de asignaturas -->
+
+            <div class="filtros">
+
+                <select
+                    aria-label="Filtrar materias por estado"
+                    [(ngModel)]="filtroMaterias"
+                >
+
+                    <option value="todos">
+
+                        Todas las materias
+
+                    </option>
+
+                    <option value="AP">
+
+                        Aprobadas
+
+                    </option>
+
+                    <option value="RP">
+
+                        Reprobadas
+
+                    </option>
+
+                </select>
+
+                <select
+                    aria-label="Ordenar materias"
+                    [(ngModel)]="ordenNotas"
+                >
+
+                    <option value="original">
+
+                        Orden original
+
+                    </option>
+
+                    <option value="menor">
+
+                        Menor a mayor nota
+
+                    </option>
+
+                    <option value="mayor">
+
+                        Mayor a menor nota
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Tabla de asignaturas -->
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Ciclo</th>
+                            <th>Código</th>
+                            <th>Materia</th>
+                            <th>Matrícula</th>
+                            <th>UV</th>
+                            <th>UM</th>
+                            <th>Tipo</th>
+                            <th>Nota</th>
+                            <th>Estado</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+                            materia of materiasFiltradas;
+                            track $index
+                        ) {
+
+                            <tr>
+
+                                <td>
+
+                                    {{ materia.ciclo }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.codigo }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.nombre }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.matricula }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.uv }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.um }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.tipo }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ materia.nota.toFixed(1) }}
+
+                                </td>
+
+                                <td>
+
+                                    <span
+                                        class="estado"
+                                        [class.aprobada]="materia.estado === 'AP'"
+                                        [class.reprobada]="materia.estado === 'RP'"
+                                    >
+
+                                        @if (materia.estado === 'AP') {
+
+                                            Aprobada
+
+                                        } @else if (materia.estado === 'RP') {
+
+                                            Reprobada
+
+                                        } @else {
+
+                                            {{ materia.estado }}
+
+                                        }
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        } @empty {
+
+                            <tr>
+
+                                <td
+                                    colspan="9"
+                                    class="sin-resultados"
+                                >
+
+                                    No se encontraron asignaturas.
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Documento academico PDF -->
+
+            <h3>Récord académico original</h3>
+
+            <div class="documento">
+
+                <i class="bi bi-file-earmark-pdf"></i>
+
+                <div>
+
+                    <strong>
+
+                        {{ estudiante.archivo }}
+
+                    </strong>
+
+                    <p>
+
+                        Visualización del PDF pendiente
+                        de integración con la API.
+
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-ver"
+                    disabled
+                >
+
+                    <i class="bi bi-eye"></i>
+
+                    Ver PDF
+
+                </button>
+
+            </div>
+
+        </section>
+
+    }
+
+</section>

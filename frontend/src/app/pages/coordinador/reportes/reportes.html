@@ -1,1 +1,473 @@
-<p>reportes works!</p>
+
+<section class="reportes">
+
+    <!-- Encabezado -->
+
+    <div class="encabezado">
+
+        <h1>Reportes y estadísticas</h1>
+
+        <p>
+            Seguimiento de indicadores académicos
+            y administrativos del PERA.
+        </p>
+
+    </div>
+
+    <!-- Aviso informativo -->
+
+    <div class="informacion">
+
+        <i class="bi bi-info-circle"></i>
+
+        <p>
+            Reportes generados a partir de los datos
+            disponibles en el prototipo.
+        </p>
+
+    </div>
+
+    <!-- Configuracion del reporte -->
+
+    <section class="panel">
+
+        <h2>Configuración del reporte</h2>
+
+        <div class="configuracion">
+
+            <div class="campo">
+
+                <label for="tipoReporte">
+
+                    Tipo de reporte
+
+                </label>
+
+                <select
+                    id="tipoReporte"
+                    [(ngModel)]="tipoReporte"
+                >
+
+                    <option value="GENERAL">
+                        Reporte general
+                    </option>
+
+                    <option value="CANDIDATOS">
+                        Candidatos al PERA
+                    </option>
+
+                    <option value="INCORPORACIONES">
+                        Incorporaciones
+                    </option>
+
+                    <option value="GRUPOS">
+                        Grupos y docentes
+                    </option>
+
+                    <option value="COMUNICACIONES">
+                        Avisos y temarios
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="campo">
+
+                <label for="ciclo">
+
+                    Ciclo académico
+
+                </label>
+
+                <select
+                    id="ciclo"
+                    [(ngModel)]="cicloSeleccionado"
+                    [disabled]="tipoReporte === 'CANDIDATOS'"
+                >
+
+                    <option value="todos">
+
+                        Todos los ciclos
+
+                    </option>
+
+                    @for (ciclo of ciclos; track ciclo) {
+
+                        <option [value]="ciclo">
+
+                            {{ ciclo }}
+
+                        </option>
+
+                    }
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <p class="nota">
+
+            Los expedientes, candidatos y avisos
+            se contabilizan globalmente.
+            Los registros sin ciclo se incluyen
+            al seleccionar todos los ciclos.
+
+        </p>
+
+        <div class="acciones">
+
+            <button
+                type="button"
+                class="btn-secundario"
+                (click)="exportarCSV()"
+            >
+
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+
+                Exportar CSV
+
+            </button>
+
+            <button
+                type="button"
+                class="btn-principal"
+                (click)="imprimirReporte()"
+            >
+
+                <i class="bi bi-printer"></i>
+
+                Imprimir / PDF
+
+            </button>
+
+        </div>
+
+        @if (mensaje) {
+
+            <p class="mensaje" role="status">
+
+                {{ mensaje }}
+
+            </p>
+
+        }
+
+    </section>
+
+    <!-- Indicadores generales -->
+
+    <section class="resumen">
+
+        @for (tarjeta of tarjetas; track tarjeta.titulo) {
+
+            <article class="tarjeta">
+
+                <div class="icono-tarjeta">
+
+                    <i [class]="'bi ' + tarjeta.icono"></i>
+
+                </div>
+
+                <h2>{{ tarjeta.valor }}</h2>
+
+                <p>{{ tarjeta.titulo }}</p>
+
+            </article>
+
+        }
+
+    </section>
+
+    <!-- Graficos estadisticos -->
+
+    <section class="graficos">
+
+        <!-- Distribucion por CUM -->
+
+        <article class="panel">
+
+            <h2>Distribución por CUM</h2>
+
+            <p class="subtitulo">
+
+                Candidatos identificados globalmente.
+
+            </p>
+
+            <div class="grafico-columnas">
+
+                @for (rango of rangosCum; track rango.uv) {
+
+                    <div class="columna">
+
+                        <strong>
+
+                            {{ rango.cantidad }}
+
+                        </strong>
+
+                        <div class="columna-contenedor">
+
+                            <div
+                                class="barra-vertical"
+                                [style.height.%]="porcentaje(
+                                    rango.cantidad,
+                                    maximoRango
+                                )"
+                            ></div>
+
+                        </div>
+
+                        <span>{{ rango.rango }}</span>
+
+                        <small>{{ rango.uv }} UV</small>
+
+                    </div>
+
+                }
+
+            </div>
+
+        </article>
+
+        <!-- Estado de incorporaciones -->
+
+        <article class="panel">
+
+            <h2>Estado de incorporaciones</h2>
+
+            <p class="subtitulo">
+
+                Resultados según el ciclo seleccionado.
+
+            </p>
+
+            <div class="grafico-barras">
+
+                @for (
+                    estado of estadosIncorporacion;
+                    track estado.titulo
+                ) {
+
+                    <div class="indicador-barra">
+
+                        <div class="etiqueta-barra">
+
+                            <span>{{ estado.titulo }}</span>
+
+                            <strong>{{ estado.cantidad }}</strong>
+
+                        </div>
+
+                        <div class="barra-contenedor">
+
+                            <div
+                                class="barra-horizontal"
+                                [style.width.%]="porcentaje(
+                                    estado.cantidad,
+                                    totalIncorporaciones
+                                )"
+                                [style.background-color]="estado.color"
+                            ></div>
+
+                        </div>
+
+                        <small>
+
+                            {{
+                                porcentaje(
+                                    estado.cantidad,
+                                    totalIncorporaciones
+                                )
+                            }}%
+
+                        </small>
+
+                    </div>
+
+                }
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- Estadisticas de asignaciones -->
+
+    <section class="panel">
+
+        <h2>Distribución de estudiantes</h2>
+
+        <p class="subtitulo">
+
+            Asignación de estudiantes incorporados al PERA.
+
+        </p>
+
+        <div class="asignaciones">
+
+            <article>
+
+                <i class="bi bi-person-check"></i>
+
+                <h3>{{ indicadores.asignados }}</h3>
+
+                <p>Estudiantes asignados</p>
+
+            </article>
+
+            <article>
+
+                <i class="bi bi-person-exclamation"></i>
+
+                <h3>{{ indicadores.sinGrupo }}</h3>
+
+                <p>Pendientes de asignación</p>
+
+            </article>
+
+            <article>
+
+                <i class="bi bi-person-workspace"></i>
+
+                <h3>{{ indicadores.docentes }}</h3>
+
+                <p>Docentes asignados</p>
+
+            </article>
+
+        </div>
+
+        <div class="progreso-asignacion">
+
+            <div class="etiqueta-barra">
+
+                <span>Avance de asignación</span>
+
+                <strong>
+
+                    {{
+                        porcentaje(
+                            indicadores.asignados,
+                            indicadores.incorporados
+                        )
+                    }}%
+
+                </strong>
+
+            </div>
+
+            <div class="barra-contenedor">
+
+                <div
+                    class="barra-horizontal"
+                    [style.width.%]="porcentaje(
+                        indicadores.asignados,
+                        indicadores.incorporados
+                    )"
+                ></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Tabla del reporte seleccionado -->
+
+    <section class="panel">
+
+        <div class="titulo-reporte">
+
+            <div>
+
+                <h2>{{ reporteActual.titulo }}</h2>
+
+                <p class="subtitulo">
+
+                    Ciclo: {{ cicloReporte }}
+
+                </p>
+
+            </div>
+
+            <span>
+
+                {{ reporteActual.filas.length }} registros
+
+            </span>
+
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        @for (
+                            encabezado of reporteActual.encabezados;
+                            track $index
+                        ) {
+
+                            <th>{{ encabezado }}</th>
+
+                        }
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                        fila of reporteActual.filas;
+                        track $index
+                    ) {
+
+                        <tr>
+
+                            @for (
+                                dato of fila;
+                                track $index
+                            ) {
+
+                                <td>{{ dato }}</td>
+
+                            }
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td
+                                class="sin-resultados"
+                                [attr.colspan]="reporteActual.encabezados.length"
+                            >
+
+                                No hay registros disponibles
+                                para este reporte.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</section>

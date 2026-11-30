@@ -1,1 +1,809 @@
-<p>grupos works!</p>
+
+<section class="grupos">
+
+    <!-- Encabezado -->
+
+    <div class="encabezado">
+
+        <div>
+
+            <h1>Gestión de grupos</h1>
+
+            <p>
+                Administración de grupos y docentes
+                tutores del PERA.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-principal"
+            (click)="nuevoGrupo()"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+
+            Nuevo grupo
+
+        </button>
+
+    </div>
+
+    <!-- Aviso -->
+
+    <div class="aviso">
+
+        <i class="bi bi-info-circle"></i>
+
+        <p>
+            Solo se pueden asignar estudiantes
+            incorporados al PERA.
+            Datos de demostración.
+        </p>
+
+    </div>
+
+    <!-- Mensajes -->
+
+    @if (mensaje) {
+
+        <div
+            class="mensaje"
+            [class.exito]="tipoMensaje === 'exito'"
+            [class.error]="tipoMensaje === 'error'"
+            role="status"
+        >
+
+            <span>{{ mensaje }}</span>
+
+            <button
+                type="button"
+                aria-label="Cerrar mensaje"
+                (click)="mensaje = ''"
+            >
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+    }
+
+    <!-- Tarjetas de resumen -->
+
+    <section class="resumen">
+
+        <article class="tarjeta">
+
+            <i class="bi bi-diagram-3"></i>
+
+            <h2>{{ grupos.length }}</h2>
+
+            <p>Grupos registrados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-person-workspace"></i>
+
+            <h2>{{ totalDocentesAsignados }}</h2>
+
+            <p>Docentes asignados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-person-exclamation"></i>
+
+            <h2>{{ estudiantesSinGrupo.length }}</h2>
+
+            <p>Estudiantes sin grupo</p>
+
+        </article>
+
+    </section>
+
+    <!-- Formulario de grupos -->
+
+    @if (mostrarFormulario) {
+
+        <section class="panel">
+
+            <div class="titulo-panel">
+
+                <h2>
+
+                    {{ idGrupoEditar === null
+                        ? 'Crear nuevo grupo'
+                        : 'Editar grupo' }}
+
+                </h2>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar formulario"
+                    (click)="cerrarFormulario()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <form
+                #formGrupo="ngForm"
+                (ngSubmit)="guardarGrupo()"
+            >
+
+                <div class="campos-formulario">
+
+                    <div class="campo">
+
+                        <label for="numero">
+
+                            Número de grupo *
+
+                        </label>
+
+                        <input
+                            type="number"
+                            id="numero"
+                            name="numero"
+                            min="1"
+                            step="1"
+                            required
+                            [(ngModel)]="numeroGrupo"
+                            placeholder="Ejemplo: 3"
+                        >
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="ciclo">
+
+                            Ciclo académico *
+
+                        </label>
+
+                        <select
+                            id="ciclo"
+                            name="ciclo"
+                            required
+                            [(ngModel)]="cicloGrupo"
+                        >
+
+                            <option value="">
+
+                                Seleccionar ciclo
+
+                            </option>
+
+                            @for (ciclo of ciclos; track ciclo) {
+
+                                <option [value]="ciclo">
+
+                                    {{ ciclo }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="docente">
+
+                            Docente tutor *
+
+                        </label>
+
+                        <select
+                            id="docente"
+                            name="docente"
+                            required
+                            [(ngModel)]="idDocente"
+                        >
+
+                            <option [ngValue]="null">
+
+                                Seleccionar docente
+
+                            </option>
+
+                            @for (
+                                docente of docentes;
+                                track docente.id
+                            ) {
+
+                                <option [ngValue]="docente.id">
+
+                                    {{ docente.nombre }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="acciones">
+
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        (click)="cerrarFormulario()"
+                    >
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-principal"
+                        [disabled]="!puedeGuardar"
+                    >
+
+                        <i class="bi bi-floppy"></i>
+
+                        Guardar grupo
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    }
+
+    <!-- Listado de grupos -->
+
+    <section class="panel">
+
+        <div class="titulo-panel">
+
+            <div>
+
+                <h2>Grupos registrados</h2>
+
+                <p>
+                    Consulta y administra los grupos PERA.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Busqueda y filtro -->
+
+        <div class="filtros">
+
+            <div class="buscador">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    aria-label="Buscar grupo o docente"
+                    placeholder="Buscar grupo o docente..."
+                    [(ngModel)]="busqueda"
+                >
+
+            </div>
+
+            <select
+                aria-label="Filtrar por ciclo"
+                [(ngModel)]="filtroCiclo"
+            >
+
+                <option value="todos">
+
+                    Todos los ciclos
+
+                </option>
+
+                @for (ciclo of ciclos; track ciclo) {
+
+                    <option [value]="ciclo">
+
+                        {{ ciclo }}
+
+                    </option>
+
+                }
+
+            </select>
+
+            <button
+                type="button"
+                class="btn-secundario"
+                (click)="limpiarFiltros()"
+            >
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+        <!-- Tarjetas de grupos -->
+
+        <div class="lista-grupos">
+
+            @for (
+                grupo of gruposFiltrados;
+                track grupo.id
+            ) {
+
+                <article class="grupo">
+
+                    <div class="grupo-encabezado">
+
+                        <div class="icono-grupo">
+
+                            <i class="bi bi-people-fill"></i>
+
+                        </div>
+
+                        <div class="nombre-grupo">
+
+                            <h3>Grupo {{ grupo.numero }}</h3>
+
+                            <p>Ciclo {{ grupo.ciclo }}</p>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-icono"
+                            aria-label="Editar grupo"
+                            title="Editar grupo"
+                            (click)="editarGrupo(grupo)"
+                        >
+
+                            <i class="bi bi-pencil"></i>
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-icono eliminar"
+                            aria-label="Eliminar grupo"
+                            title="Eliminar grupo"
+                            (click)="eliminarGrupo(grupo)"
+                        >
+
+                            <i class="bi bi-trash"></i>
+
+                        </button>
+
+                    </div>
+
+                    <div class="grupo-informacion">
+
+                        <p>
+
+                            <i class="bi bi-person-workspace"></i>
+
+                            {{ nombreDocente(grupo.idDocente) }}
+
+                        </p>
+
+                        <p>
+
+                            <i class="bi bi-people"></i>
+
+                            {{ grupo.estudiantes.length }}
+                            estudiantes asignados
+
+                        </p>
+
+                    </div>
+
+                    <div class="acciones-grupo">
+
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            (click)="verGrupo(grupo, false)"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
+                            Ver integrantes
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-principal"
+                            (click)="verGrupo(grupo, true)"
+                        >
+
+                            <i class="bi bi-person-plus"></i>
+
+                            Asignar estudiantes
+
+                        </button>
+
+                    </div>
+
+                </article>
+
+            } @empty {
+
+                <div class="sin-resultados">
+
+                    <i class="bi bi-diagram-3"></i>
+
+                    <p>No se encontraron grupos.</p>
+
+                </div>
+
+            }
+
+        </div>
+
+        <p class="total-resultados">
+
+            Mostrando {{ gruposFiltrados.length }}
+            de {{ grupos.length }} grupos.
+
+        </p>
+
+    </section>
+
+    <!-- Detalle del grupo -->
+
+    @if (grupoSeleccionado; as grupo) {
+
+        <section class="panel">
+
+            <div class="titulo-panel">
+
+                <div>
+
+                    <h2>Integrantes del grupo {{ grupo.numero }}</h2>
+
+                    <p>
+
+                        {{ nombreDocente(grupo.idDocente) }}
+                        | Ciclo {{ grupo.ciclo }}
+
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar detalle"
+                    (click)="cerrarDetalle()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <!-- Asignacion de estudiantes -->
+
+            @if (mostrarAsignacion) {
+
+                <section class="asignacion">
+
+                    <h3>Asignar estudiante al grupo</h3>
+
+                    <p>
+
+                        Estudiantes incorporados al mismo
+                        ciclo y que todavía no tienen grupo.
+
+                    </p>
+
+                    @if (estudiantesDisponibles.length > 0) {
+
+                        <div class="fila-asignacion">
+
+                            <select
+                                aria-label="Seleccionar estudiante"
+                                [(ngModel)]="idEstudianteSeleccionado"
+                            >
+
+                                <option [ngValue]="null">
+
+                                    Seleccionar estudiante
+
+                                </option>
+
+                                @for (
+                                    registro of estudiantesDisponibles;
+                                    track registro.id
+                                ) {
+
+                                    <option [ngValue]="registro.id">
+
+                                        {{ registro.estudiante.carnet }}
+                                        -
+                                        {{ registro.estudiante.nombre }}
+
+                                    </option>
+
+                                }
+
+                            </select>
+
+                            <button
+                                type="button"
+                                class="btn-principal"
+                                [disabled]="idEstudianteSeleccionado === null"
+                                (click)="asignarEstudiante()"
+                            >
+
+                                <i class="bi bi-person-plus"></i>
+
+                                Asignar
+
+                            </button>
+
+                        </div>
+
+                    } @else {
+
+                        <p class="texto-secundario">
+
+                            No hay estudiantes disponibles
+                            para este grupo.
+
+                        </p>
+
+                        <a
+                            routerLink="/coordinador/incorporaciones"
+                            class="enlace"
+                        >
+
+                            Consultar incorporaciones
+
+                        </a>
+
+                    }
+
+                </section>
+
+            }
+
+            <!-- Tabla de integrantes -->
+
+            <div class="titulo-panel">
+
+                <h3>Estudiantes asignados</h3>
+
+                @if (!mostrarAsignacion) {
+
+                    <button
+                        type="button"
+                        class="btn-principal"
+                        (click)="mostrarAsignacion = true"
+                    >
+
+                        <i class="bi bi-person-plus"></i>
+
+                        Agregar estudiante
+
+                    </button>
+
+                }
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Carnet</th>
+                            <th>Estudiante</th>
+                            <th>CUM</th>
+                            <th>UV requeridas</th>
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (
+                            registro of integrantes;
+                            track registro.id
+                        ) {
+
+                            <tr>
+
+                                <td>
+
+                                    {{ registro.estudiante.carnet }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.estudiante.nombre }}
+
+                                </td>
+
+                                <td class="cum">
+
+                                    {{ registro.estudiante.cum.toFixed(2) }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ registro.uvRequeridas }} UV
+
+                                </td>
+
+                                <td>
+
+                                    <button
+                                        type="button"
+                                        class="btn-retirar"
+                                        (click)="retirarEstudiante(registro)"
+                                    >
+
+                                        <i class="bi bi-person-dash"></i>
+
+                                        Retirar
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        } @empty {
+
+                            <tr>
+
+                                <td colspan="5" class="sin-resultados">
+
+                                    Este grupo todavía no tiene
+                                    estudiantes asignados.
+
+                                </td>
+
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="total-resultados">
+
+                Total de integrantes:
+                {{ integrantes.length }}
+
+            </p>
+
+        </section>
+
+    }
+
+    <!-- Estudiantes pendientes de asignacion -->
+
+    <section class="panel">
+
+        <div class="titulo-panel">
+
+            <div>
+
+                <h2>Estudiantes pendientes de asignación</h2>
+
+                <p>
+
+                    Estudiantes incorporados que todavía
+                    no pertenecen a un grupo.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Carnet</th>
+                        <th>Estudiante</th>
+                        <th>Ciclo PERA</th>
+                        <th>UV requeridas</th>
+                        <th>Estado</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @for (
+                        registro of estudiantesSinGrupo;
+                        track registro.id
+                    ) {
+
+                        <tr>
+
+                            <td>{{ registro.estudiante.carnet }}</td>
+
+                            <td>{{ registro.estudiante.nombre }}</td>
+
+                            <td>{{ registro.ciclo }}</td>
+
+                            <td>{{ registro.uvRequeridas }} UV</td>
+
+                            <td>
+
+                                <span class="estado-pendiente">
+
+                                    Sin asignar
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    } @empty {
+
+                        <tr>
+
+                            <td colspan="5" class="sin-resultados">
+
+                                No hay estudiantes incorporados
+                                pendientes de asignación.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</section>

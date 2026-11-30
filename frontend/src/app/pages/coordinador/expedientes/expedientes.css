@@ -1,0 +1,455 @@
+
+
+:host {
+    display: block;
+}
+
+/* Contenedor principal */
+
+.expedientes {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Encabezado */
+
+.encabezado h1 {
+    font-size: 28px;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.encabezado p,
+.texto-secundario {
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+}
+
+/* Aviso de datos provisionales */
+
+.aviso-demo {
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    padding: 12px;
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+}
+
+/* Tarjetas de resumen */
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.tarjeta {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 22px;
+}
+
+.tarjeta > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    color: var(--color-primario);
+    background-color: var(--color-seleccionado);
+    border-radius: var(--radio-borde);
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+.tarjeta h2 {
+    font-size: 30px;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.tarjeta p {
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+}
+
+/* Paneles */
+
+.panel {
+    min-width: 0;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 24px;
+}
+
+.panel h2 {
+    font-size: 20px;
+    color: var(--color-texto);
+    margin-bottom: 20px;
+}
+
+/* Buscador y filtros */
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.buscador {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.buscador i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--color-texto-secundario);
+}
+
+.buscador input {
+    width: 100%;
+    padding-left: 40px;
+}
+
+input,
+select {
+    padding: 12px 14px;
+    background-color: var(--color-campo);
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+/* Tablas */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead {
+    background-color: var(--color-fondo);
+}
+
+th {
+    text-align: left;
+    color: var(--color-texto);
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--color-borde);
+    color: var(--color-texto);
+}
+
+tbody tr:hover {
+    background-color: var(--color-campo);
+}
+
+.cum {
+    font-weight: bold;
+    color: var(--color-primario);
+}
+
+/* Estados */
+
+.estado {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    background-color: #FFF3CD;
+    color: #805B00;
+}
+
+.candidato {
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+}
+
+.no-candidato {
+    background-color: var(--color-fondo);
+    color: var(--color-texto-secundario);
+}
+
+.aprobada {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.reprobada {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Botones */
+
+.btn-ver {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--color-primario);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radio-borde);
+    padding: 10px 13px;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.btn-ver:hover:not(:disabled) {
+    background-color: var(--color-hover);
+}
+
+.btn-ver:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-cerrar {
+    border: none;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    padding: 10px;
+    border-radius: var(--radio-borde);
+    cursor: pointer;
+}
+
+/* Resultados de busqueda */
+
+.total-resultados {
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+.sin-resultados {
+    text-align: center;
+    padding: 30px;
+    color: var(--color-texto-secundario);
+}
+
+/* Detalle del expediente */
+
+.encabezado-detalle {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    border-bottom: 1px solid var(--color-borde);
+    padding-bottom: 18px;
+}
+
+.encabezado-detalle h2 {
+    margin-bottom: 8px;
+}
+
+.encabezado-detalle p {
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+}
+
+.detalle h3 {
+    color: var(--color-texto);
+    font-size: 17px;
+    margin: 24px 0 16px;
+}
+
+/* Informacion academica */
+
+.datos-personales {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.datos-personales > div {
+    background-color: var(--color-campo);
+    padding: 16px;
+    border-radius: var(--radio-borde);
+}
+
+.datos-personales span,
+.datos-personales strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.datos-personales span {
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+    margin-bottom: 8px;
+}
+
+.datos-personales strong {
+    font-size: 14px;
+    color: var(--color-texto);
+}
+
+/* Indicadores del expediente */
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.indicadores article {
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 18px;
+}
+
+.indicadores span {
+    display: block;
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-bottom: 10px;
+}
+
+.indicadores strong {
+    font-size: 26px;
+    color: var(--color-primario);
+}
+
+/* Clasificacion del estudiante */
+
+.resultado {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 24px;
+    padding: 18px;
+    border-radius: var(--radio-borde);
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+}
+
+.resultado i {
+    font-size: 24px;
+}
+
+.resultado p {
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+/* Documento PDF */
+
+.documento {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--color-campo);
+}
+
+.documento > i {
+    font-size: 35px;
+    color: var(--color-primario);
+}
+
+.documento > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.documento strong {
+    font-size: 14px;
+    color: var(--color-texto);
+    overflow-wrap: anywhere;
+}
+
+.documento p {
+    margin-top: 7px;
+    color: var(--color-texto-secundario);
+    font-size: 12px;
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 1000px) {
+
+    .resumen,
+    .indicadores,
+    .datos-personales {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .encabezado h1 {
+        font-size: 22px;
+    }
+
+    .panel,
+    .tarjeta {
+        padding: 16px;
+    }
+
+    .filtros {
+        flex-direction: column;
+    }
+
+    .buscador {
+        min-width: 0;
+    }
+
+    .filtros select {
+        width: 100%;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .resumen,
+    .indicadores,
+    .datos-personales {
+        grid-template-columns: 1fr;
+    }
+
+    .indicadores strong {
+        font-size: 22px;
+    }
+
+}

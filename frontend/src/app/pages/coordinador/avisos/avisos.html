@@ -1,1 +1,732 @@
-<p>avisos works!</p>
+
+<section class="avisos">
+
+    <!-- Encabezado -->
+
+    <div class="encabezado">
+
+        <div>
+
+            <h1>Gestión de avisos</h1>
+
+            <p>
+                Administración de comunicaciones
+                académicas del PERA.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-principal"
+            (click)="nuevoAviso()"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+            Nuevo aviso
+
+        </button>
+
+    </div>
+
+    <!-- Aviso de demostracion -->
+
+    <div class="informacion">
+
+        <i class="bi bi-info-circle"></i>
+
+        <p>
+            Los avisos se almacenan temporalmente.
+            Datos de demostración.
+        </p>
+
+    </div>
+
+    <!-- Mensajes -->
+
+    @if (mensaje) {
+
+        <div
+            class="mensaje"
+            [class.exito]="tipoMensaje === 'exito'"
+            [class.error]="tipoMensaje === 'error'"
+            role="status"
+        >
+
+            <span>{{ mensaje }}</span>
+
+            <button
+                type="button"
+                aria-label="Cerrar mensaje"
+                (click)="mensaje = ''"
+            >
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+    }
+
+    <!-- Tarjetas de resumen -->
+
+    <section class="resumen">
+
+        <article class="tarjeta">
+
+            <i class="bi bi-megaphone"></i>
+
+            <h2>{{ avisos.length }}</h2>
+
+            <p>Total de avisos</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-send"></i>
+
+            <h2>{{ totalPublicados }}</h2>
+
+            <p>Avisos publicados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-file-earmark-text"></i>
+
+            <h2>{{ totalBorradores }}</h2>
+
+            <p>Borradores</p>
+
+        </article>
+
+    </section>
+
+    <!-- Formulario de avisos -->
+
+    @if (mostrarFormulario) {
+
+        <section class="panel">
+
+            <div class="titulo-panel">
+
+                <h2>
+
+                    {{ idAvisoEditar === null
+                        ? 'Crear nuevo aviso'
+                        : 'Editar aviso' }}
+
+                </h2>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar formulario"
+                    (click)="cerrarFormulario()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <form (ngSubmit)="guardarBorrador()">
+
+                <!-- Titulo -->
+
+                <div class="campo">
+
+                    <label for="titulo">
+                        Título del aviso *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="titulo"
+                        name="titulo"
+                        maxlength="120"
+                        required
+                        placeholder="Escribe el título del aviso"
+                        [(ngModel)]="titulo"
+                    >
+
+                    <small>
+                        {{ titulo.length }}/120 caracteres
+                    </small>
+
+                </div>
+
+                <!-- Tipo de aviso -->
+
+                <div class="campos-dobles">
+
+                    <div class="campo">
+
+                        <label for="tipo">
+                            Tipo de aviso *
+                        </label>
+
+                        <select
+                            id="tipo"
+                            name="tipo"
+                            [(ngModel)]="tipo"
+                            (ngModelChange)="cambiarTipo()"
+                        >
+
+                            <option value="GENERAL">
+                                General
+                            </option>
+
+                            <option value="DIRIGIDO">
+                                Dirigido
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="destinatario">
+                            Tipo de destinatario *
+                        </label>
+
+                        <select
+                            id="destinatario"
+                            name="tipoDestinatario"
+                            [(ngModel)]="tipoDestinatario"
+                            [disabled]="tipo === 'GENERAL'"
+                            (ngModelChange)="cambiarDestinatario()"
+                        >
+
+                            @if (tipo === 'GENERAL') {
+
+                                <option value="TODOS">
+                                    Todos los estudiantes
+                                </option>
+
+                            } @else {
+
+                                <option value="GRUPO">
+                                    Grupo específico
+                                </option>
+
+                                <option value="ESTUDIANTE">
+                                    Estudiante específico
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Seleccion de grupo -->
+
+                @if (tipoDestinatario === 'GRUPO') {
+
+                    <div class="campo">
+
+                        <label for="grupo">
+                            Seleccionar grupo *
+                        </label>
+
+                        <select
+                            id="grupo"
+                            name="grupo"
+                            [(ngModel)]="idDestinatario"
+                            required
+                        >
+
+                            <option [ngValue]="null">
+                                Seleccionar grupo
+                            </option>
+
+                            @for (
+                                grupo of grupos;
+                                track grupo.id
+                            ) {
+
+                                <option [ngValue]="grupo.id">
+
+                                    Grupo {{ grupo.numero }}
+                                    - {{ grupo.ciclo }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                }
+
+                <!-- Seleccion de estudiante -->
+
+                @if (tipoDestinatario === 'ESTUDIANTE') {
+
+                    <div class="campo">
+
+                        <label for="estudiante">
+                            Seleccionar estudiante *
+                        </label>
+
+                        <select
+                            id="estudiante"
+                            name="estudiante"
+                            [(ngModel)]="idDestinatario"
+                            required
+                        >
+
+                            <option [ngValue]="null">
+                                Seleccionar estudiante
+                            </option>
+
+                            @for (
+                                estudiante of estudiantes;
+                                track estudiante.id
+                            ) {
+
+                                <option [ngValue]="estudiante.id">
+
+                                    {{ estudiante.carnet }}
+                                    - {{ estudiante.nombre }}
+
+                                </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+                }
+
+                <!-- Cantidad de destinatarios -->
+
+                <div class="destinatarios">
+
+                    <i class="bi bi-people"></i>
+
+                    Destinatarios actuales:
+                    {{ totalDestinatarios }}
+
+                </div>
+
+                <!-- Contenido del aviso -->
+
+                <div class="campo">
+
+                    <label for="contenido">
+                        Contenido del aviso *
+                    </label>
+
+                    <textarea
+                        id="contenido"
+                        name="contenido"
+                        rows="6"
+                        maxlength="2000"
+                        required
+                        placeholder="Escribe el mensaje que deseas comunicar..."
+                        [(ngModel)]="contenido"
+                    ></textarea>
+
+                    <small>
+                        {{ contenido.length }}/2000 caracteres
+                    </small>
+
+                </div>
+
+                <!-- Acciones del formulario -->
+
+                <div class="acciones">
+
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        (click)="cerrarFormulario()"
+                    >
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-secundario"
+                        [disabled]="!formularioValido"
+                    >
+
+                        <i class="bi bi-floppy"></i>
+                        Guardar borrador
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-principal"
+                        [disabled]="!puedePublicar"
+                        (click)="publicarDesdeFormulario()"
+                    >
+
+                        <i class="bi bi-send"></i>
+                        Publicar aviso
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    }
+
+    <!-- Historial de avisos -->
+
+    <section class="panel">
+
+        <div class="titulo-panel">
+
+            <div>
+
+                <h2>Historial de avisos</h2>
+
+                <p>
+                    Consulta y administra las comunicaciones.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Filtros -->
+
+        <div class="filtros">
+
+            <div class="buscador">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    aria-label="Buscar aviso"
+                    placeholder="Buscar por título o contenido..."
+                    [(ngModel)]="busqueda"
+                >
+
+            </div>
+
+            <select
+                aria-label="Filtrar por tipo"
+                [(ngModel)]="filtroTipo"
+            >
+
+                <option value="todos">Todos los tipos</option>
+
+                <option value="GENERAL">Generales</option>
+
+                <option value="DIRIGIDO">Dirigidos</option>
+
+                <option value="INCORPORACION">
+                    Incorporación
+                </option>
+
+            </select>
+
+            <select
+                aria-label="Filtrar por estado"
+                [(ngModel)]="filtroEstado"
+            >
+
+                <option value="todos">Todos los estados</option>
+
+                <option value="PUBLICADO">Publicados</option>
+
+                <option value="BORRADOR">Borradores</option>
+
+            </select>
+
+            <button
+                type="button"
+                class="btn-secundario"
+                (click)="limpiarFiltros()"
+            >
+
+                <i class="bi bi-arrow-clockwise"></i>
+                Limpiar
+
+            </button>
+
+        </div>
+
+        <!-- Listado -->
+
+        <div class="lista-avisos">
+
+            @for (aviso of avisosFiltrados; track aviso.id) {
+
+                <article class="aviso-tarjeta">
+
+                    <div class="aviso-encabezado">
+
+                        <div class="icono-aviso">
+
+                            <i class="bi bi-megaphone"></i>
+
+                        </div>
+
+                        <div class="aviso-titulo">
+
+                            <h3>{{ aviso.titulo }}</h3>
+
+                            <p>{{ textoTipo(aviso.tipo) }}</p>
+
+                        </div>
+
+                        <span
+                            class="estado"
+                            [class.publicado]="aviso.estado === 'PUBLICADO'"
+                            [class.borrador]="aviso.estado === 'BORRADOR'"
+                        >
+
+                            {{ aviso.estado === 'PUBLICADO'
+                                ? 'Publicado'
+                                : 'Borrador' }}
+
+                        </span>
+
+                    </div>
+
+                    <p class="contenido-aviso">
+                        {{ aviso.contenido }}
+                    </p>
+
+                    <div class="datos-aviso">
+
+                        <p>
+
+                            <i class="bi bi-people"></i>
+
+                            {{ textoDestinatario(aviso) }}
+
+                        </p>
+
+                        <p>
+
+                            <i class="bi bi-calendar-event"></i>
+
+                            {{
+                                (aviso.fechaEmision
+                                    ?? aviso.fechaCreacion)
+                                    | date:'dd/MM/yyyy'
+                            }}
+
+                        </p>
+
+                    </div>
+
+                    <div class="acciones-aviso">
+
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            (click)="verAviso(aviso)"
+                        >
+
+                            <i class="bi bi-eye"></i>
+                            Consultar
+
+                        </button>
+
+                        @if (aviso.estado === 'BORRADOR') {
+
+                            <button
+                                type="button"
+                                class="btn-secundario"
+                                (click)="editarAviso(aviso)"
+                            >
+
+                                <i class="bi bi-pencil"></i>
+                                Editar
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn-eliminar"
+                                (click)="eliminarAviso(aviso)"
+                            >
+
+                                <i class="bi bi-trash"></i>
+                                Eliminar
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn-principal"
+                                (click)="publicarAviso(aviso)"
+                            >
+
+                                <i class="bi bi-send"></i>
+                                Publicar
+
+                            </button>
+
+                        }
+
+                    </div>
+
+                </article>
+
+            } @empty {
+
+                <div class="sin-resultados">
+
+                    <i class="bi bi-megaphone"></i>
+
+                    <p>No se encontraron avisos.</p>
+
+                </div>
+
+            }
+
+        </div>
+
+        <p class="total-resultados">
+
+            Mostrando {{ avisosFiltrados.length }}
+            de {{ avisos.length }} avisos.
+
+        </p>
+
+    </section>
+
+    <!-- Detalle del aviso -->
+
+    @if (avisoSeleccionado; as aviso) {
+
+        <section class="panel detalle">
+
+            <div class="titulo-panel">
+
+                <div>
+
+                    <h2>{{ aviso.titulo }}</h2>
+
+                    <p>{{ aviso.remitente }}</p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar detalle"
+                    (click)="cerrarDetalle()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <div class="datos-detalle">
+
+                <article>
+
+                    <span>Tipo de aviso</span>
+
+                    <strong>{{ textoTipo(aviso.tipo) }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Estado</span>
+
+                    <strong>{{ aviso.estado }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Destinatario</span>
+
+                    <strong>{{ textoDestinatario(aviso) }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Fecha de publicación</span>
+
+                    <strong>
+
+                        {{
+                            aviso.fechaEmision
+                            ? (aviso.fechaEmision | date:'dd/MM/yyyy HH:mm')
+                            : 'Sin publicar'
+                        }}
+
+                    </strong>
+
+                </article>
+
+            </div>
+
+            <h3>Contenido del aviso</h3>
+
+            <p class="contenido-completo">
+
+                {{ aviso.contenido }}
+
+            </p>
+
+            @if (aviso.estado === 'PUBLICADO') {
+
+                <h3>
+
+                    Destinatarios registrados
+                    ({{ aviso.destinatarios.length }})
+
+                </h3>
+
+                <div class="lista-destinatarios">
+
+                    @for (
+                        id of aviso.destinatarios;
+                        track id
+                    ) {
+
+                        <p>
+
+                            <i class="bi bi-person"></i>
+
+                            {{ nombreEstudiante(id) }}
+
+                        </p>
+
+                    } @empty {
+
+                        <p>No hay destinatarios registrados.</p>
+
+                    }
+
+                </div>
+
+            }
+
+        </section>
+
+    }
+
+</section>

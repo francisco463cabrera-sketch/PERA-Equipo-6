@@ -1,1 +1,181 @@
-<p>inicio works!</p>
+
+<section class="dashboard">
+
+    <!-- Bienvenida -->
+
+    <div class="bienvenida">
+
+        <h1>Bienvenido, coordinador</h1>
+
+        <p>Resumen general del programa PERA</p>
+
+    </div>
+
+    <!-- Banner institucional -->
+
+    <section class="banner">
+
+        <div>
+
+            <span>GESTIÓN ACADÉMICA</span>
+
+            <h2>Programa Especial de Refuerzo Académico</h2>
+
+            <p>
+                Universidad de El Salvador -
+                Facultad Multidisciplinaria Oriental
+            </p>
+
+        </div>
+
+        <i class="bi bi-mortarboard"></i>
+
+    </section>
+
+    <!-- Tarjetas de resumen -->
+
+    <section class="tarjetas-resumen">
+
+        @for (indicador of indicadores; track indicador.titulo) {
+
+            <article class="tarjeta">
+
+                <div class="icono-tarjeta">
+
+                    <i [class]="'bi ' + indicador.icono"></i>
+
+                </div>
+
+                <h2>{{ indicador.cantidad }}</h2>
+
+                <p>{{ indicador.titulo }}</p>
+
+            </article>
+
+        }
+
+    </section>
+
+    <!-- Distribucion de candidatos -->
+
+    <section class="panel">
+
+        <h2>Distribución de candidatos por CUM</h2>
+
+        <p class="descripcion">
+            Clasificación según las unidades valorativas requeridas.
+        </p>
+
+        @for (rango of rangosCum; track rango.rango) {
+
+            <div class="grupo-barra">
+
+                <div class="informacion-barra">
+
+                    <div>
+
+                        <strong>{{ rango.rango }}</strong>
+
+                        <span class="uv">
+                            {{ rango.uv }} UV
+                        </span>
+
+                    </div>
+
+                    <span>
+                        {{ rango.cantidad }} estudiantes
+                    </span>
+
+                </div>
+
+                <div class="barra">
+
+                    <div
+                        class="progreso"
+                        [style.width.%]="calcularPorcentaje(rango.cantidad)"
+                    ></div>
+
+                </div>
+
+            </div>
+
+        }
+
+    </section>
+
+    <!-- Accesos rapidos -->
+
+    <section class="panel">
+
+        <h2>Accesos rápidos</h2>
+
+        <p class="descripcion">
+            Accede a las principales funciones del coordinador.
+        </p>
+
+        <div class="accesos-rapidos">
+
+            @for (acceso of accesos; track acceso.ruta) {
+
+                <a
+                    class="acceso"
+                    [routerLink]="acceso.ruta"
+                >
+
+                    <i [class]="'bi ' + acceso.icono"></i>
+
+                    <span>{{ acceso.titulo }}</span>
+
+                    <i class="bi bi-chevron-right flecha"></i>
+
+                </a>
+
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Actividad reciente -->
+
+    <section class="panel">
+
+        <h2>Actividad reciente</h2>
+
+        <p class="descripcion">
+            Últimos movimientos registrados en el sistema.
+        </p>
+
+        @for (actividad of actividades; track actividad.id) {
+
+            <div class="actividad">
+
+                <div class="icono-actividad">
+
+                    <i [class]="'bi ' + actividad.icono"></i>
+
+                </div>
+
+                <div class="detalle-actividad">
+
+                    <strong>{{ actividad.titulo }}</strong>
+
+                    <p>{{ actividad.descripcion }}</p>
+
+                </div>
+
+                <span class="fecha-actividad">
+                    {{ actividad.fecha }}
+                </span>
+
+            </div>
+
+        } @empty {
+
+            <p>No hay actividades registradas.</p>
+
+        }
+
+    </section>
+
+</section>

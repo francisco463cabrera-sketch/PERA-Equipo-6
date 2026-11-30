@@ -1,0 +1,584 @@
+
+:host {
+    display: block;
+}
+
+/* Contenedor principal */
+
+.avisos {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Encabezado */
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.encabezado h1 {
+    color: var(--color-texto);
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.encabezado p {
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+}
+
+/* Aviso informativo */
+
+.informacion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+}
+
+.informacion i {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Mensajes */
+
+.mensaje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+}
+
+.mensaje.exito {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+}
+
+.mensaje.error {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+.mensaje button {
+    border: none;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* Tarjetas de resumen */
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.tarjeta {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 24px;
+}
+
+.tarjeta > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.tarjeta h2 {
+    color: var(--color-texto);
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.tarjeta p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+/* Paneles */
+
+.panel {
+    min-width: 0;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 24px;
+}
+
+.titulo-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.titulo-panel h2 {
+    color: var(--color-texto);
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.titulo-panel p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+/* Campos del formulario */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.campo label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-texto);
+}
+
+.campo small {
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+}
+
+.campos-dobles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+input,
+select,
+textarea {
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 12px 14px;
+    font-family: var(--fuente-principal);
+    font-size: 14px;
+    color: var(--color-texto);
+    outline: none;
+    min-width: 0;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+textarea {
+    width: 100%;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+select:disabled {
+    opacity: 0.7;
+}
+
+/* Destinatarios */
+
+.destinatarios {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    padding: 14px;
+    margin-bottom: 22px;
+    font-size: 13px;
+}
+
+/* Buscador y filtros */
+
+.filtros {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.buscador {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+
+.buscador i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-texto-secundario);
+}
+
+.buscador input {
+    width: 100%;
+    padding-left: 40px;
+}
+
+/* Listado de avisos */
+
+.lista-avisos {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.aviso-tarjeta {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 20px;
+    background-color: var(--color-panel);
+}
+
+.aviso-tarjeta:hover {
+    border-color: var(--color-primario);
+}
+
+.aviso-encabezado {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.icono-aviso {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 23px;
+}
+
+.aviso-titulo {
+    flex: 1;
+    min-width: 0;
+}
+
+.aviso-titulo h3 {
+    font-size: 17px;
+    color: var(--color-texto);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.aviso-titulo p {
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+}
+
+.contenido-aviso {
+    margin: 20px 0;
+    color: var(--color-texto-secundario);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Datos de los avisos */
+
+.datos-aviso {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.datos-aviso p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+.datos-aviso i {
+    color: var(--color-primario);
+}
+
+/* Estados */
+
+.estado {
+    padding: 7px 11px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.publicado {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.borrador {
+    background-color: #FFF3CD;
+    color: #805B00;
+}
+
+/* Botones */
+
+.btn-principal,
+.btn-secundario,
+.btn-eliminar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-principal {
+    color: #FFFFFF;
+    background-color: var(--color-primario);
+    border: 1px solid var(--color-primario);
+}
+
+.btn-principal:hover:not(:disabled) {
+    background-color: var(--color-hover);
+}
+
+.btn-secundario {
+    background-color: var(--color-panel);
+    color: var(--color-primario);
+    border: 1px solid var(--color-borde);
+}
+
+.btn-secundario:hover:not(:disabled) {
+    background-color: var(--color-seleccionado);
+}
+
+.btn-eliminar {
+    background-color: #FFFFFF;
+    color: #B91C1C;
+    border: 1px solid #B91C1C;
+}
+
+.btn-eliminar:hover {
+    background-color: #FEE2E2;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Acciones */
+
+.acciones,
+.acciones-aviso {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acciones {
+    margin-top: 24px;
+}
+
+.acciones-aviso {
+    padding-top: 18px;
+}
+
+/* Resultados */
+
+.sin-resultados {
+    padding: 30px;
+    text-align: center;
+    color: var(--color-texto-secundario);
+}
+
+.sin-resultados i {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.total-resultados {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-top: 24px;
+}
+
+/* Detalle del aviso */
+
+.detalle h3 {
+    font-size: 17px;
+    color: var(--color-texto);
+    margin: 24px 0 16px;
+}
+
+.datos-detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.datos-detalle article {
+    padding: 18px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    background-color: var(--color-campo);
+}
+
+.datos-detalle span {
+    display: block;
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-bottom: 10px;
+}
+
+.datos-detalle strong {
+    font-size: 15px;
+    color: var(--color-primario);
+    overflow-wrap: anywhere;
+}
+
+.contenido-completo {
+    background-color: var(--color-campo);
+    border-radius: var(--radio-borde);
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--color-texto);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lista-destinatarios {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.lista-destinatarios p {
+    padding: 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.lista-destinatarios i {
+    color: var(--color-primario);
+    margin-right: 8px;
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 1000px) {
+
+    .resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .avisos {
+        gap: 16px;
+    }
+
+    .encabezado h1 {
+        font-size: 22px;
+    }
+
+    .panel,
+    .tarjeta,
+    .aviso-tarjeta {
+        padding: 16px;
+    }
+
+    .campos-dobles,
+    .datos-detalle {
+        grid-template-columns: 1fr;
+    }
+
+    .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .buscador {
+        min-width: 0;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .acciones,
+    .acciones-aviso {
+        flex-direction: column;
+    }
+
+    .encabezado > button {
+        width: 100%;
+    }
+
+    .aviso-encabezado {
+        gap: 10px;
+    }
+
+    .icono-aviso {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+    }
+
+}

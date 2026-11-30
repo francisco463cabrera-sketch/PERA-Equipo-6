@@ -1,0 +1,596 @@
+
+
+:host {
+    display: block;
+}
+
+/* Contenedor principal */
+
+.grupos {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Encabezado */
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.encabezado h1 {
+    font-size: 28px;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.encabezado p {
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+}
+
+/* Aviso */
+
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+}
+
+.aviso i {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* Mensajes */
+
+.mensaje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radio-borde);
+    font-size: 14px;
+}
+
+.mensaje.exito {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+}
+
+.mensaje.error {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+.mensaje button {
+    background-color: transparent;
+    color: inherit;
+    border: none;
+    cursor: pointer;
+}
+
+/* Tarjetas de resumen */
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.tarjeta {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 24px;
+}
+
+.tarjeta > i {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 24px;
+    margin-bottom: 18px;
+}
+
+.tarjeta h2 {
+    font-size: 32px;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.tarjeta p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+/* Paneles */
+
+.panel {
+    min-width: 0;
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 24px;
+}
+
+.titulo-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.titulo-panel h2 {
+    font-size: 20px;
+    color: var(--color-texto);
+    margin-bottom: 8px;
+}
+
+.titulo-panel h3 {
+    font-size: 17px;
+    color: var(--color-texto);
+}
+
+.titulo-panel p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+}
+
+/* Formularios */
+
+.campos-formulario {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.campo label {
+    color: var(--color-texto);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input,
+select {
+    min-width: 0;
+    padding: 12px 14px;
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    font-family: var(--fuente-principal);
+    font-size: 14px;
+    color: var(--color-texto);
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px var(--color-seleccionado);
+}
+
+/* Buscador y filtros */
+
+.filtros {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.buscador {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+
+.buscador i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--color-texto-secundario);
+}
+
+.buscador input {
+    width: 100%;
+    padding-left: 40px;
+}
+
+/* Listado de grupos */
+
+.lista-grupos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaciado);
+}
+
+.grupo {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 20px;
+    min-width: 0;
+}
+
+.grupo:hover {
+    border-color: var(--color-primario);
+}
+
+.grupo-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.icono-grupo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background-color: var(--color-seleccionado);
+    color: var(--color-primario);
+    border-radius: var(--radio-borde);
+    font-size: 23px;
+}
+
+.nombre-grupo {
+    flex: 1;
+    min-width: 0;
+}
+
+.nombre-grupo h3 {
+    font-size: 17px;
+    color: var(--color-texto);
+    margin-bottom: 6px;
+}
+
+.nombre-grupo p {
+    font-size: 12px;
+    color: var(--color-texto-secundario);
+}
+
+.grupo-informacion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 0;
+}
+
+.grupo-informacion p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--color-texto);
+}
+
+.grupo-informacion i {
+    color: var(--color-primario);
+    font-size: 17px;
+}
+
+/* Botones */
+
+.btn-principal,
+.btn-secundario,
+.btn-retirar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: var(--radio-borde);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-principal {
+    background-color: var(--color-primario);
+    color: #FFFFFF;
+    border: 1px solid var(--color-primario);
+}
+
+.btn-principal:hover:not(:disabled) {
+    background-color: var(--color-hover);
+}
+
+.btn-secundario {
+    color: var(--color-primario);
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-borde);
+}
+
+.btn-secundario:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.btn-icono {
+    background-color: var(--color-campo);
+    color: var(--color-primario);
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    padding: 9px;
+    cursor: pointer;
+}
+
+.btn-icono:hover {
+    background-color: var(--color-seleccionado);
+}
+
+.btn-icono.eliminar {
+    color: #B91C1C;
+}
+
+.btn-icono.eliminar:hover {
+    background-color: #FEE2E2;
+}
+
+.btn-retirar {
+    background-color: #FFFFFF;
+    color: #B91C1C;
+    border: 1px solid #B91C1C;
+}
+
+.btn-retirar:hover {
+    background-color: #FEE2E2;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Contenedores de acciones */
+
+.acciones,
+.acciones-grupo {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.acciones {
+    margin-top: 24px;
+}
+
+.acciones-grupo {
+    padding-top: 18px;
+    border-top: 1px solid var(--color-borde);
+}
+
+/* Asignacion de estudiantes */
+
+.asignacion {
+    background-color: var(--color-campo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-borde);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.asignacion h3 {
+    color: var(--color-texto);
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.asignacion p {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-bottom: 18px;
+}
+
+.fila-asignacion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.fila-asignacion select {
+    flex: 1;
+    min-width: 0;
+    background-color: var(--color-panel);
+}
+
+.enlace {
+    color: var(--color-primario);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.enlace:hover {
+    text-decoration: underline;
+}
+
+/* Tablas */
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+thead {
+    background-color: var(--color-fondo);
+}
+
+th {
+    text-align: left;
+    color: var(--color-texto);
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--color-borde);
+    color: var(--color-texto);
+}
+
+tbody tr:hover {
+    background-color: var(--color-campo);
+}
+
+.cum {
+    color: var(--color-primario);
+    font-weight: bold;
+}
+
+/* Estado de asignacion */
+
+.estado-pendiente {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 5px;
+    background-color: #FFF3CD;
+    color: #805B00;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Resultados */
+
+.sin-resultados {
+    text-align: center;
+    padding: 30px;
+    font-size: 14px;
+    color: var(--color-texto-secundario);
+}
+
+.sin-resultados i {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.lista-grupos > .sin-resultados {
+    grid-column: 1 / -1;
+}
+
+.total-resultados {
+    font-size: 13px;
+    color: var(--color-texto-secundario);
+    margin-top: 20px;
+}
+
+/* Diseno responsivo */
+
+@media (max-width: 1200px) {
+
+    .lista-grupos {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .resumen,
+    .campos-formulario {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .grupos {
+        gap: 16px;
+    }
+
+    .encabezado h1 {
+        font-size: 22px;
+    }
+
+    .panel,
+    .tarjeta,
+    .grupo {
+        padding: 16px;
+    }
+
+    .filtros,
+    .fila-asignacion {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .buscador {
+        min-width: 0;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .campos-formulario {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .acciones,
+    .acciones-grupo {
+        flex-direction: column;
+    }
+
+    .grupo-encabezado {
+        gap: 8px;
+    }
+
+    .icono-grupo {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+    }
+
+    .encabezado > button {
+        width: 100%;
+    }
+
+}

@@ -1,1 +1,839 @@
-<p>temarios works!</p>
+
+<section class="temarios">
+
+    <!-- Encabezado -->
+
+    <div class="encabezado">
+
+        <div>
+
+            <h1>Gestión de temarios</h1>
+
+            <p>
+                Administración de contenidos y
+                documentos académicos del PERA.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-principal"
+            (click)="nuevoTemario()"
+        >
+
+            <i class="bi bi-plus-lg"></i>
+            Nuevo temario
+
+        </button>
+
+    </div>
+
+    <!-- Aviso informativo -->
+
+    <div class="informacion">
+
+        <i class="bi bi-info-circle"></i>
+
+        <p>
+            Los documentos se almacenan temporalmente.
+            La publicación definitiva requiere
+            conexión con la API.
+        </p>
+
+    </div>
+
+    <!-- Mensajes -->
+
+    @if (mensaje) {
+
+        <div
+            class="mensaje"
+            [class.exito]="tipoMensaje === 'exito'"
+            [class.error]="tipoMensaje === 'error'"
+            role="status"
+        >
+
+            <span>{{ mensaje }}</span>
+
+            <button
+                type="button"
+                aria-label="Cerrar mensaje"
+                (click)="mensaje = ''"
+            >
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+    }
+
+    <!-- Tarjetas de resumen -->
+
+    <section class="resumen">
+
+        <article class="tarjeta">
+
+            <i class="bi bi-book"></i>
+
+            <h2>{{ temarios.length }}</h2>
+
+            <p>Temarios registrados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-file-earmark-check"></i>
+
+            <h2>{{ totalPublicados }}</h2>
+
+            <p>Temarios publicados</p>
+
+        </article>
+
+        <article class="tarjeta">
+
+            <i class="bi bi-file-earmark-text"></i>
+
+            <h2>{{ totalBorradores }}</h2>
+
+            <p>Borradores</p>
+
+        </article>
+
+    </section>
+
+    <!-- Formulario de temarios -->
+
+    @if (mostrarFormulario) {
+
+        <section class="panel">
+
+            <div class="titulo-panel">
+
+                <h2>
+
+                    {{
+                        idTemarioEditar === null
+                        ? 'Registrar nuevo temario'
+                        : 'Editar temario'
+                    }}
+
+                </h2>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar formulario"
+                    (click)="cerrarFormulario()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <form (ngSubmit)="guardarBorrador()">
+
+                <!-- Titulo -->
+
+                <div class="campo">
+
+                    <label for="titulo">
+
+                        Título del temario *
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="titulo"
+                        name="titulo"
+                        maxlength="120"
+                        required
+                        placeholder="Ejemplo: Temario general del PERA"
+                        [(ngModel)]="titulo"
+                    >
+
+                    <small>
+
+                        {{ titulo.length }}/120 caracteres
+
+                    </small>
+
+                </div>
+
+                <!-- Ciclo academico -->
+
+                <div class="campo">
+
+                    <label for="ciclo">
+
+                        Ciclo académico *
+
+                    </label>
+
+                    <select
+                        id="ciclo"
+                        name="ciclo"
+                        required
+                        [(ngModel)]="cicloSeleccionado"
+                    >
+
+                        <option value="">
+
+                            Seleccionar ciclo
+
+                        </option>
+
+                        @for (ciclo of ciclos; track ciclo) {
+
+                            <option [value]="ciclo">
+
+                                {{ ciclo }}
+
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <!-- Descripcion -->
+
+                <div class="campo">
+
+                    <label for="descripcion">
+
+                        Descripción del temario
+
+                    </label>
+
+                    <textarea
+                        id="descripcion"
+                        name="descripcion"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Describe brevemente los contenidos académicos..."
+                        [(ngModel)]="descripcion"
+                    ></textarea>
+
+                    <small>
+
+                        {{ descripcion.length }}/1000 caracteres
+
+                    </small>
+
+                </div>
+
+                <!-- Seleccion del documento PDF -->
+
+                <div class="campo">
+
+                    <label>Documento PDF *</label>
+
+                    <input
+                        type="file"
+                        #selectorArchivo
+                        accept=".pdf,application/pdf"
+                        aria-label="Seleccionar documento PDF"
+                        (change)="seleccionarArchivo($event)"
+                        hidden
+                    >
+
+                    @if (archivoSeleccionado) {
+
+                        <div class="archivo-seleccionado">
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+
+                            <div>
+
+                                <strong>
+
+                                    {{ archivoSeleccionado.name }}
+
+                                </strong>
+
+                                <p>
+
+                                    {{
+                                        formatearTamano(
+                                            archivoSeleccionado.size
+                                        )
+                                    }}
+
+                                </p>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn-secundario"
+                                (click)="quitarArchivo(); selectorArchivo.value = ''"
+                            >
+
+                                <i class="bi bi-x-lg"></i>
+
+                                Quitar
+
+                            </button>
+
+                        </div>
+
+                    } @else {
+
+                        @if (archivoActual) {
+
+                            <div class="archivo-seleccionado">
+
+                                <i class="bi bi-file-earmark-pdf"></i>
+
+                                <div>
+
+                                    <strong>
+
+                                        {{ archivoActual }}
+
+                                    </strong>
+
+                                    <p>Documento actual</p>
+
+                                </div>
+
+                            </div>
+
+                        }
+
+                        <button
+                            type="button"
+                            class="zona-archivo"
+                            (click)="selectorArchivo.click()"
+                        >
+
+                            <i class="bi bi-cloud-arrow-up"></i>
+
+                            <strong>
+
+                                {{
+                                    archivoActual
+                                    ? 'Reemplazar archivo PDF'
+                                    : 'Seleccionar archivo PDF'
+                                }}
+
+                            </strong>
+
+                            <span>
+
+                                Formato PDF - Máximo 10 MB
+
+                            </span>
+
+                        </button>
+
+                    }
+
+                    @if (errorArchivo) {
+
+                        <p class="error-archivo">
+
+                            <i class="bi bi-exclamation-circle"></i>
+
+                            {{ errorArchivo }}
+
+                        </p>
+
+                    }
+
+                </div>
+
+                <!-- Acciones -->
+
+                <div class="acciones">
+
+                    <button
+                        type="button"
+                        class="btn-secundario"
+                        (click)="cerrarFormulario()"
+                    >
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-secundario"
+                        [disabled]="!formularioValido"
+                    >
+
+                        <i class="bi bi-floppy"></i>
+
+                        Guardar borrador
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-principal"
+                        [disabled]="!formularioValido"
+                        (click)="publicarDesdeFormulario()"
+                    >
+
+                        <i class="bi bi-file-earmark-arrow-up"></i>
+
+                        Publicar temario
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    }
+
+    <!-- Listado de temarios -->
+
+    <section class="panel">
+
+        <div class="titulo-panel">
+
+            <div>
+
+                <h2>Temarios registrados</h2>
+
+                <p>
+                    Consulta y administra los documentos académicos.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Buscador y filtros -->
+
+        <div class="filtros">
+
+            <div class="buscador">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="text"
+                    aria-label="Buscar temario"
+                    placeholder="Buscar por título o archivo..."
+                    [(ngModel)]="busqueda"
+                >
+
+            </div>
+
+            <select
+                aria-label="Filtrar por ciclo"
+                [(ngModel)]="filtroCiclo"
+            >
+
+                <option value="todos">
+
+                    Todos los ciclos
+
+                </option>
+
+                @for (ciclo of ciclos; track ciclo) {
+
+                    <option [value]="ciclo">
+
+                        {{ ciclo }}
+
+                    </option>
+
+                }
+
+            </select>
+
+            <select
+                aria-label="Filtrar por estado"
+                [(ngModel)]="filtroEstado"
+            >
+
+                <option value="todos">
+
+                    Todos los estados
+
+                </option>
+
+                <option value="PUBLICADO">
+
+                    Publicados
+
+                </option>
+
+                <option value="BORRADOR">
+
+                    Borradores
+
+                </option>
+
+            </select>
+
+            <button
+                type="button"
+                class="btn-secundario"
+                (click)="limpiarFiltros()"
+            >
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Limpiar
+
+            </button>
+
+        </div>
+
+        <!-- Tarjetas de temarios -->
+
+        <div class="lista-temarios">
+
+            @for (
+                temario of temariosFiltrados;
+                track temario.id
+            ) {
+
+                <article class="temario">
+
+                    <div class="temario-encabezado">
+
+                        <div class="icono-pdf">
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+
+                        </div>
+
+                        <div class="temario-titulo">
+
+                            <h3>{{ temario.titulo }}</h3>
+
+                            <p>Ciclo {{ temario.ciclo }}</p>
+
+                        </div>
+
+                        <span
+                            class="estado"
+                            [class.publicado]="temario.estado === 'PUBLICADO'"
+                            [class.borrador]="temario.estado === 'BORRADOR'"
+                        >
+
+                            {{
+                                temario.estado === 'PUBLICADO'
+                                ? 'Publicado'
+                                : 'Borrador'
+                            }}
+
+                        </span>
+
+                    </div>
+
+                    <p class="descripcion">
+
+                        {{
+                            temario.descripcion
+                            || 'Sin descripción adicional.'
+                        }}
+
+                    </p>
+
+                    <div class="datos-archivo">
+
+                        <p>
+
+                            <i class="bi bi-file-earmark"></i>
+
+                            {{ temario.nombreArchivo }}
+
+                        </p>
+
+                        <p>
+
+                            <i class="bi bi-hdd"></i>
+
+                            {{ formatearTamano(temario.tamano) }}
+
+                        </p>
+
+                        <p>
+
+                            <i class="bi bi-calendar-event"></i>
+
+                            {{
+                                (temario.fechaPublicacion
+                                    ?? temario.fechaCreacion)
+                                    | date:'dd/MM/yyyy'
+                            }}
+
+                        </p>
+
+                    </div>
+
+                    <!-- Acciones del temario -->
+
+                    <div class="acciones-temario">
+
+                        <button
+                            type="button"
+                            class="btn-secundario"
+                            (click)="verDetalle(temario)"
+                        >
+
+                            <i class="bi bi-info-circle"></i>
+
+                            Detalles
+
+                        </button>
+
+                        <a
+                            class="btn-secundario"
+                            [href]="temario.urlArchivo"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
+                            Ver PDF
+
+                        </a>
+
+                        <a
+                            class="btn-secundario"
+                            [href]="temario.urlArchivo"
+                            [attr.download]="temario.nombreArchivo"
+                        >
+
+                            <i class="bi bi-download"></i>
+
+                            Descargar
+
+                        </a>
+
+                        @if (temario.estado === 'BORRADOR') {
+
+                            <button
+                                type="button"
+                                class="btn-secundario"
+                                (click)="editarTemario(temario)"
+                            >
+
+                                <i class="bi bi-pencil"></i>
+
+                                Editar
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn-eliminar"
+                                (click)="eliminarTemario(temario)"
+                            >
+
+                                <i class="bi bi-trash"></i>
+
+                                Eliminar
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn-principal"
+                                (click)="publicarTemario(temario)"
+                            >
+
+                                <i class="bi bi-send"></i>
+
+                                Publicar
+
+                            </button>
+
+                        }
+
+                    </div>
+
+                </article>
+
+            } @empty {
+
+                <div class="sin-resultados">
+
+                    <i class="bi bi-folder2-open"></i>
+
+                    <h3>No se encontraron temarios</h3>
+
+                    <p>
+
+                        Registra un documento académico
+                        o modifica los filtros.
+
+                    </p>
+
+                </div>
+
+            }
+
+        </div>
+
+        <p class="total-resultados">
+
+            Mostrando {{ temariosFiltrados.length }}
+            de {{ temarios.length }} temarios.
+
+        </p>
+
+    </section>
+
+    <!-- Detalle del temario -->
+
+    @if (temarioSeleccionado; as temario) {
+
+        <section class="panel">
+
+            <div class="titulo-panel">
+
+                <div>
+
+                    <h2>Detalle del temario</h2>
+
+                    <p>{{ temario.titulo }}</p>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-secundario"
+                    aria-label="Cerrar detalle"
+                    (click)="cerrarDetalle()"
+                >
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <div class="datos-detalle">
+
+                <article>
+
+                    <span>Ciclo académico</span>
+
+                    <strong>{{ temario.ciclo }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Estado</span>
+
+                    <strong>{{ temario.estado }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Nombre del documento</span>
+
+                    <strong>{{ temario.nombreArchivo }}</strong>
+
+                </article>
+
+                <article>
+
+                    <span>Tamaño</span>
+
+                    <strong>
+
+                        {{ formatearTamano(temario.tamano) }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Fecha de creación</span>
+
+                    <strong>
+
+                        {{ temario.fechaCreacion | date:'dd/MM/yyyy' }}
+
+                    </strong>
+
+                </article>
+
+                <article>
+
+                    <span>Fecha de publicación</span>
+
+                    <strong>
+
+                        {{
+                            temario.fechaPublicacion
+                            ? (temario.fechaPublicacion | date:'dd/MM/yyyy HH:mm')
+                            : 'Sin publicar'
+                        }}
+
+                    </strong>
+
+                </article>
+
+            </div>
+
+            <h3 class="subtitulo">Descripción</h3>
+
+            <p class="descripcion-completa">
+
+                {{
+                    temario.descripcion
+                    || 'Sin descripción adicional.'
+                }}
+
+            </p>
+
+            <div class="acciones">
+
+                <a
+                    class="btn-secundario"
+                    [href]="temario.urlArchivo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+
+                    <i class="bi bi-eye"></i>
+
+                    Visualizar documento
+
+                </a>
+
+                <a
+                    class="btn-principal"
+                    [href]="temario.urlArchivo"
+                    [attr.download]="temario.nombreArchivo"
+                >
+
+                    <i class="bi bi-download"></i>
+
+                    Descargar PDF
+
+                </a>
+
+            </div>
+
+        </section>
+
+    }
+
+</section>
