@@ -1,0 +1,51 @@
+
+# =====================================
+# ANGULAR
+# =====================================
+
+node_modules/
+.angular/
+dist/
+out-tsc/
+coverage/
+
+# =====================================
+# C# - ASP.NET CORE
+# =====================================
+
+**/bin/
+**/obj/
+**/.vs/
+TestResults/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# =====================================
+# VARIABLES DE ENTORNO Y CREDENCIALES
+# =====================================
+
+.env
+.env.*
+!.env.example
+
+appsettings.Local.json
+appsettings.Secrets.json
+
+# =====================================
+# ARCHIVOS TEMPORALES
+# =====================================
+
+*.log
+*.tmp
+*.cache
+
+# =====================================
+# SISTEMA OPERATIVO
+# =====================================
+
+Thumbs.db
+Desktop.ini
+.DS_Store

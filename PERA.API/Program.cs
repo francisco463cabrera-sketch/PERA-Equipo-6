@@ -1,24 +1,41 @@
+using PERA.API.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Controladores. Las validaciones se hacen a mano en cada controlador
+// (mensajes en español), por eso se desactiva el [Required] implícito.
+builder.Services.AddControllers(opciones =>
+{
+    opciones.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Datos en memoria con datos de prueba.
+// Al conectar PostgreSQL (EF Core), este servicio se reemplaza por el DbContext.
+builder.Services.AddSingleton<PeraStore>();
+
+// Permite que el frontend de Angular (ng serve) llame a la API
+builder.Services.AddCors(opciones =>
+{
+    opciones.AddDefaultPolicy(politica =>
+        politica.WithOrigins("http://localhost:4200")
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+});
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-
-
 app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthorization();
 
