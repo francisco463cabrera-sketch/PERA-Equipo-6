@@ -1,8 +1,7 @@
 
--- =============================================
+
 -- SISTEMA DE GESTION PERA - EQUIPO 6
 -- VISTAS
--- =============================================
 
 
 -- Vista 1: Expedientes de egresados
