@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
@@ -11,7 +11,8 @@ import {
     TipoDestinatario
 } from '../../../models/aviso';
 
-import { Estudiante } from '../../../models/expediente';
+import { DestinoEstudiante } from '../../../services/avisos';
+import { Observable, firstValueFrom } from 'rxjs';
 
 import { Grupo } from '../../../models/grupo';
 
@@ -80,9 +81,10 @@ export class Avisos {
 
         private expedientesService: ExpedientesService,
 
-        private gruposService: GruposService
+        private gruposService: GruposService,
+        private detector: ChangeDetectorRef
 
-    ) {}
+    ) { this.avisosService.recargar(); this.gruposService.recargar(); }
 
     // Obtener avisos
 
@@ -94,12 +96,10 @@ export class Avisos {
 
     // Obtener estudiantes
 
-    get estudiantes(): Estudiante[] {
-
-        return this.expedientesService
-            .obtenerEstudiantes();
-
-    }
+    get estudiantes(): DestinoEstudiante[] { return this.avisosService.estudiantes(); }
+    ocupado = false;
+    get errorCarga(): string { return this.avisosService.error() || this.gruposService.error(); }
+    get cargando(): boolean { return this.avisosService.cargando(); }
 
     // Obtener grupos
 
@@ -130,13 +130,9 @@ export class Avisos {
     // Contar destinatarios actuales
 
     get totalDestinatarios(): number {
-
-        return this.avisosService
-            .obtenerDestinatarios(
-                this.tipoDestinatario,
-                this.idDestinatario
-            ).length;
-
+        if (this.tipoDestinatario === 'TODOS') return this.estudiantes.length;
+        if (this.tipoDestinatario === 'ESTUDIANTE') return this.estudiantes.some(e => e.idEgresado === this.idDestinatario) ? 1 : 0;
+        return this.idDestinatario === null ? 0 : this.gruposService.obtenerIntegrantes(this.idDestinatario).length;
     }
 
     // Abrir formulario
@@ -216,279 +212,66 @@ export class Avisos {
 
     get puedePublicar(): boolean {
 
-        return this.formularioValido
-            && this.totalDestinatarios > 0;
+        return this.formularioValido && !this.ocupado;
 
     }
 
     // Crear o actualizar un borrador
 
-    private guardarDatos(): number | null {
-
-        if (!this.formularioValido) {
-
-            return null;
-
-        }
-
-        if (this.idAvisoEditar === null) {
-
-            return this.avisosService.crearAviso(
-
-                this.titulo,
-
-                this.contenido,
-
-                this.tipo,
-
-                this.tipoDestinatario,
-
-                this.idDestinatario
-
-            );
-
-        }
-
-        const actualizado =
-            this.avisosService.editarAviso(
-
-                this.idAvisoEditar,
-
-                this.titulo,
-
-                this.contenido,
-
-                this.tipo,
-
-                this.tipoDestinatario,
-
-                this.idDestinatario
-
-            );
-
-        return actualizado
-            ? this.idAvisoEditar
-            : null;
-
+    private guardarDatos(): Observable<number> {
+        const args = [this.titulo, this.contenido, this.tipo, this.tipoDestinatario, this.idDestinatario] as const;
+        return this.idAvisoEditar === null ? this.avisosService.crearAviso(...args) : this.avisosService.editarAviso(this.idAvisoEditar, ...args);
     }
-
-    // Guardar borrador
-
+    private async ejecutar(accion: () => Promise<void>): Promise<void> {
+        if (this.ocupado) return;
+        this.ocupado = true;
+        try { await accion(); }
+        catch (e: any) { this.mostrarMensaje(e?.error?.mensaje ?? e?.message ?? 'No fue posible completar la operación.', 'error'); }
+        finally { this.ocupado = false; this.avisosService.recargar(); this.cerrarDetalle(); this.detector.markForCheck(); }
+    }
     guardarBorrador(): void {
-
-        const id = this.guardarDatos();
-
-        if (id === null) {
-
-            this.mostrarMensaje(
-                'No fue posible guardar el aviso.',
-                'error'
-            );
-
-            return;
-
-        }
-
-        this.cerrarFormulario();
-
-        this.limpiarFiltros();
-
-        this.mostrarMensaje(
-            'Borrador guardado correctamente.',
-            'exito'
-        );
-
+        if (!this.formularioValido) return;
+        void this.ejecutar(async () => {
+            await firstValueFrom(this.guardarDatos());
+            this.cerrarFormulario(); this.limpiarFiltros();
+            this.mostrarMensaje('Borrador guardado correctamente.', 'exito');
+        });
     }
-
-    // Publicar directamente desde el formulario
-
     publicarDesdeFormulario(): void {
-
-        if (!this.puedePublicar) {
-
-            return;
-
-        }
-
-        const confirmado = window.confirm(
-
-            '¿Deseas publicar este aviso para '
-            + this.totalDestinatarios
-            + ' estudiante(s)?'
-
-        );
-
-        if (!confirmado) {
-
-            return;
-
-        }
-
-        const id = this.guardarDatos();
-
-        if (id === null) {
-
-            this.mostrarMensaje(
-                'No fue posible guardar el aviso.',
-                'error'
-            );
-
-            return;
-
-        }
-
-        // Conservar el ID si falla la publicacion
-
-        this.idAvisoEditar = id;
-
-        const publicado =
-            this.avisosService.publicarAviso(id);
-
-        if (publicado) {
-
-            this.cerrarFormulario();
-
-            this.limpiarFiltros();
-
-            this.mostrarMensaje(
-                'Aviso publicado en el prototipo.',
-                'exito'
-            );
-
-        } else {
-
-            this.mostrarMensaje(
-                'El aviso quedó guardado como borrador.',
-                'error'
-            );
-
-        }
-
+        if (!this.puedePublicar || !window.confirm('¿Deseas publicar este aviso?')) return;
+        void this.ejecutar(async () => {
+            const id = await firstValueFrom(this.guardarDatos());
+            this.idAvisoEditar = id;
+            await firstValueFrom(this.avisosService.publicarAviso(id));
+            this.cerrarFormulario(); this.limpiarFiltros();
+            this.mostrarMensaje('Aviso publicado correctamente.', 'exito');
+        });
     }
-
-    // Publicar un borrador existente
-
     publicarAviso(aviso: Aviso): void {
-
-        const confirmado = window.confirm(
-
-            '¿Deseas publicar el aviso "'
-            + aviso.titulo + '"?'
-
-        );
-
-        if (!confirmado) {
-
-            return;
-
-        }
-
-        const resultado =
-            this.avisosService.publicarAviso(aviso.id);
-
-        if (resultado) {
-
-            if (this.idAvisoEditar === aviso.id) {
-
-                this.cerrarFormulario();
-
-            }
-
-            this.limpiarFiltros();
-
-            this.mostrarMensaje(
-                'Aviso publicado en el prototipo.',
-                'exito'
-            );
-
-        } else {
-
-            this.mostrarMensaje(
-                'No se puede publicar un aviso sin destinatarios disponibles.',
-                'error'
-            );
-
-        }
-
+        if (!window.confirm('¿Deseas publicar este aviso?')) return;
+        void this.ejecutar(async () => {
+            await firstValueFrom(this.avisosService.publicarAviso(aviso.id));
+            if (this.idAvisoEditar === aviso.id) this.cerrarFormulario();
+            this.mostrarMensaje('Aviso publicado correctamente.', 'exito');
+        });
     }
-
-    // Cargar datos para editar
-
     editarAviso(aviso: Aviso): void {
-
-        if (aviso.estado !== 'BORRADOR') {
-
-            return;
-
-        }
-
-        this.idAvisoEditar = aviso.id;
-
-        this.titulo = aviso.titulo;
-
-        this.contenido = aviso.contenido;
-
+        if (this.ocupado || aviso.estado !== 'BORRADOR' || aviso.tipo === 'INCORPORACION') return;
+        this.idAvisoEditar = aviso.id; this.titulo = aviso.titulo; this.contenido = aviso.contenido;
         this.tipo = aviso.tipo;
-
-        this.tipoDestinatario =
-            aviso.tipoDestinatario;
-
-        this.idDestinatario =
-            aviso.idDestinatario;
-
-        this.mostrarFormulario = true;
-
-        this.mensaje = '';
-
+        // El esquema no conserva el alcance original: se solicita seleccionarlo de nuevo.
+        this.tipoDestinatario = aviso.tipo === 'GENERAL' ? 'TODOS' : 'GRUPO';
+        this.idDestinatario = null; this.mostrarFormulario = true;
+        this.mensaje = aviso.tipo === 'DIRIGIDO' ? 'Selecciona nuevamente el destinatario antes de guardar.' : '';
+        this.tipoMensaje = 'exito';
     }
-
-    // Eliminar un borrador
-
     eliminarAviso(aviso: Aviso): void {
-
-        const confirmado = window.confirm(
-
-            '¿Deseas eliminar este borrador?'
-
-        );
-
-        if (!confirmado) {
-
-            return;
-
-        }
-
-        const resultado =
-            this.avisosService.eliminarAviso(aviso.id);
-
-        if (resultado) {
-
-            if (this.idAvisoEditar === aviso.id) {
-
-                this.cerrarFormulario();
-
-            }
-
-            if (this.avisoSeleccionado?.id === aviso.id) {
-
-                this.cerrarDetalle();
-
-            }
-
-            this.mostrarMensaje(
-                'Borrador eliminado correctamente.',
-                'exito'
-            );
-
-        } else {
-
-            this.mostrarMensaje(
-                'No fue posible eliminar el aviso.',
-                'error'
-            );
-
-        }
-
+        if (!window.confirm('¿Deseas eliminar este borrador?')) return;
+        void this.ejecutar(async () => {
+            await firstValueFrom(this.avisosService.eliminarAviso(aviso.id));
+            if (this.idAvisoEditar === aviso.id) this.cerrarFormulario();
+            this.mostrarMensaje('Borrador eliminado correctamente.', 'exito');
+        });
     }
 
     // Cerrar formulario
@@ -595,7 +378,7 @@ export class Avisos {
     nombreEstudiante(id: number): string {
 
         const estudiante =
-            this.expedientesService.obtenerEstudiante(id);
+            this.estudiantes.find(e => e.idEgresado === id);
 
         return estudiante
             ? estudiante.carnet + ' - ' + estudiante.nombre
@@ -633,7 +416,7 @@ export class Avisos {
 
         }
 
-        return 'Sin destinatario';
+        return aviso.destinatarios.length + ' destinatario(s) registrado(s)';
 
     }
 

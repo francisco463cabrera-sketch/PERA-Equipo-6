@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
@@ -74,9 +74,10 @@ export class Candidatos {
 
     constructor(
 
-        private expedientesService: ExpedientesService
+        public expedientesService: ExpedientesService,
+        private cdr: ChangeDetectorRef
 
-    ) {}
+    ) { this.expedientesService.recargar(); }
 
     // Obtener candidatos desde el servicio
 
@@ -202,6 +203,11 @@ export class Candidatos {
     verCandidato(estudiante: Estudiante): void {
 
         this.candidatoSeleccionado = estudiante;
+        this.errorDetalle = '';
+        this.expedientesService.obtenerDetalle(estudiante.id).subscribe({
+            next: detalle => { if (this.candidatoSeleccionado?.id === estudiante.id) this.candidatoSeleccionado = detalle; this.cdr.markForCheck(); },
+            error: () => { this.errorDetalle = 'No se pudo cargar el detalle.'; this.cdr.markForCheck(); }
+        });
 
     }
 
@@ -211,6 +217,12 @@ export class Candidatos {
 
         this.candidatoSeleccionado = null;
 
+    }
+
+
+    errorDetalle = '';
+    mostrarNumero(valor: number, decimales?: number): string {
+        return Number.isFinite(valor) ? (decimales === undefined ? String(valor) : valor.toFixed(decimales)) : '—';
     }
 
 }

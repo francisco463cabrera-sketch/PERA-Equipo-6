@@ -3,468 +3,171 @@ using Npgsql;
 using PERA.API.Data;
 using PERA.API.Models;
 
-namespace PERA.API.Controllers
+namespace PERA.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ExpedientesController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ExpedientesController : ControllerBase
+    private readonly ConexionPostgreSQL _conexion;
+    private readonly IWebHostEnvironment _env;
+
+    public ExpedientesController(ConexionPostgreSQL conexion, IWebHostEnvironment env)
     {
-        private readonly ConexionPostgreSQL _conexion;
+        _conexion = conexion;
+        _env = env;
+    }
 
-        public ExpedientesController(ConexionPostgreSQL conexion)
+    // La vista reúne los datos personales y académicos.
+    private const string Consulta = @"
+        SELECT id_expediente, id_egresado, carnet, nombre, correo,
+               cum, uv_requeridas, fecha_registro, clasificacion
+        FROM vw_expedientes_egresados";
+
+    private static object LeerExpediente(NpgsqlDataReader lector) => new
+    {
+        idExpediente = lector.GetInt32(0),
+        idEgresado = lector.GetInt32(1),
+        carnet = lector.GetString(2),
+        nombre = lector.GetString(3),
+        correo = lector.GetString(4),
+        cum = lector.IsDBNull(5) ? (decimal?)null : lector.GetDecimal(5),
+        uvRequeridas = lector.IsDBNull(6) ? (short?)null : lector.GetInt16(6),
+        fechaRegistro = lector.GetFieldValue<DateOnly>(7),
+        clasificacion = lector.GetString(8)
+    };
+
+    [HttpGet]
+    public async Task<IActionResult> ObtenerExpedientes()
+    {
+        var expedientes = new List<object>();
+        await using var conexion = _conexion.ObtenerConexion();
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(Consulta + " ORDER BY nombre, id_expediente", conexion);
+        await using var lector = await comando.ExecuteReaderAsync();
+        while (await lector.ReadAsync())
+            expedientes.Add(LeerExpediente(lector));
+        return Ok(expedientes);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> ObtenerExpediente(int id)
+    {
+        await using var conexion = _conexion.ObtenerConexion();
+        await conexion.OpenAsync();
+        object expediente;
+        await using (var comando = new NpgsqlCommand(Consulta + " WHERE id_expediente = @id", conexion))
         {
-            _conexion = conexion;
-        }
-
-        // Consultar todos los expedientes
-
-        [HttpGet]
-        public async Task<IActionResult> ObtenerExpedientes()
-        {
-            var expedientes = new List<object>();
-
-            await using var conexion = _conexion.ObtenerConexion();
-
-            await conexion.OpenAsync();
-
-            string sql = @"
-                SELECT
-                    ex.id_expediente,
-                    e.id_egresado,
-                    e.carnet,
-                    u.nombre,
-                    u.correo,
-                    ex.cum,
-                    ex.uv_requeridas,
-                    ex.fecha_registro
-                FROM expediente ex
-                INNER JOIN egresado e
-                    ON ex.id_egresado = e.id_egresado
-                INNER JOIN usuario u
-                    ON e.id_usuario = u.id_usuario
-                ORDER BY u.nombre";
-
-            await using var comando = new NpgsqlCommand(sql, conexion);
-
+            comando.Parameters.AddWithValue("id", id);
             await using var lector = await comando.ExecuteReaderAsync();
-
-            while (await lector.ReadAsync())
-            {
-                expedientes.Add(new
-                {
-                    idExpediente = lector.GetInt32(0),
-                    idEgresado = lector.GetInt32(1),
-                    carnet = lector.GetString(2),
-                    nombre = lector.GetString(3),
-                    correo = lector.GetString(4),
-
-                    cum = lector.IsDBNull(5)
-                        ? (decimal?)null
-                        : lector.GetDecimal(5),
-
-                    uvRequeridas = lector.IsDBNull(6)
-                        ? (short?)null
-                        : lector.GetInt16(6),
-
-                    fechaRegistro = lector.GetFieldValue<DateOnly>(7)
-                });
-            }
-
-            return Ok(expedientes);
+            if (!await lector.ReadAsync())
+                return NotFound(new { mensaje = "Expediente no encontrado" });
+            expediente = LeerExpediente(lector);
         }
 
-        // Consultar un expediente especifico
-
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> ObtenerExpediente(int id)
+        var materias = new List<MateriaCursada>();
+        const string sql = @"SELECT id_cursada, id_expediente, codigo, nombre, ciclo, nota, uv
+            FROM materia_cursada WHERE id_expediente = @id ORDER BY ciclo, codigo";
+        await using var comandoMaterias = new NpgsqlCommand(sql, conexion);
+        comandoMaterias.Parameters.AddWithValue("id", id);
+        await using var lectorMaterias = await comandoMaterias.ExecuteReaderAsync();
+        while (await lectorMaterias.ReadAsync())
         {
-            await using var conexion = _conexion.ObtenerConexion();
-
-            await conexion.OpenAsync();
-
-            string sql = @"
-                SELECT
-                    ex.id_expediente,
-                    e.id_egresado,
-                    e.carnet,
-                    u.nombre,
-                    u.correo,
-                    ex.cum,
-                    ex.uv_requeridas,
-                    ex.fecha_registro
-                FROM expediente ex
-                INNER JOIN egresado e
-                    ON ex.id_egresado = e.id_egresado
-                INNER JOIN usuario u
-                    ON e.id_usuario = u.id_usuario
-                WHERE ex.id_expediente = @id";
-
-            object expediente;
-
-            await using (var comando = new NpgsqlCommand(sql, conexion))
+            materias.Add(new MateriaCursada
             {
-                comando.Parameters.AddWithValue("id", id);
-
-                await using var lector = await comando.ExecuteReaderAsync();
-
-                if (!await lector.ReadAsync())
-                {
-                    return NotFound(new
-                    {
-                        mensaje = "Expediente no encontrado"
-                    });
-                }
-
-                expediente = new
-                {
-                    idExpediente = lector.GetInt32(0),
-                    idEgresado = lector.GetInt32(1),
-                    carnet = lector.GetString(2),
-                    nombre = lector.GetString(3),
-                    correo = lector.GetString(4),
-
-                    cum = lector.IsDBNull(5)
-                        ? (decimal?)null
-                        : lector.GetDecimal(5),
-
-                    uvRequeridas = lector.IsDBNull(6)
-                        ? (short?)null
-                        : lector.GetInt16(6),
-
-                    fechaRegistro = lector.GetFieldValue<DateOnly>(7)
-                };
-            }
-
-            // Consultar las materias del expediente
-
-            var materias = new List<MateriaCursada>();
-
-            string sqlMaterias = @"
-                SELECT
-                    id_cursada,
-                    id_expediente,
-                    codigo,
-                    nombre,
-                    ciclo,
-                    nota,
-                    uv
-                FROM materia_cursada
-                WHERE id_expediente = @id
-                ORDER BY ciclo, codigo";
-
-            await using var comandoMaterias =
-                new NpgsqlCommand(sqlMaterias, conexion);
-
-            comandoMaterias.Parameters.AddWithValue("id", id);
-
-            await using var lectorMaterias =
-                await comandoMaterias.ExecuteReaderAsync();
-
-            while (await lectorMaterias.ReadAsync())
-            {
-                materias.Add(new MateriaCursada
-                {
-                    IdCursada = lectorMaterias.GetInt32(0),
-                    IdExpediente = lectorMaterias.GetInt32(1),
-                    Codigo = lectorMaterias.GetString(2),
-                    Nombre = lectorMaterias.GetString(3),
-                    Ciclo = lectorMaterias.GetString(4),
-                    Nota = lectorMaterias.GetDecimal(5),
-                    Uv = lectorMaterias.GetInt16(6)
-                });
-            }
-
-            return Ok(new
-            {
-                expediente,
-                materias
+                IdCursada = lectorMaterias.GetInt32(0),
+                IdExpediente = lectorMaterias.GetInt32(1),
+                Codigo = lectorMaterias.GetString(2),
+                Nombre = lectorMaterias.GetString(3),
+                Ciclo = lectorMaterias.GetString(4),
+                Nota = lectorMaterias.GetDecimal(5),
+                Uv = lectorMaterias.GetInt16(6)
             });
         }
+        return Ok(new { expediente, materias });
+    }
 
-
-
-        
-// Evaluar elegibilidad para el PERA
-
-[HttpPut("{id:int}/evaluar")]
-public async Task<IActionResult> EvaluarExpediente(
-    int id, EvaluacionPera datos)
-{
-    decimal cum = datos.Cum;
-
-    // Validar el CUM
-
-    if (cum < 0 || cum > 10 ||
-        decimal.Round(cum, 2) != cum)
+    // PostgreSQL calcula las UV mediante el trigger trg_actualizar_uv.
+    [HttpPut("{id:int}/evaluar")]
+    public async Task<IActionResult> EvaluarExpediente(int id, EvaluacionPera datos)
     {
-        return BadRequest(new
+        decimal cum = datos.Cum;
+        if (cum < 0 || cum > 10 || decimal.Round(cum, 2) != cum)
+            return BadRequest(new { mensaje = "El CUM debe estar entre 0 y 10 y tener como máximo dos decimales" });
+
+        await using var conexion = _conexion.ObtenerConexion();
+        await conexion.OpenAsync();
+        const string sql = @"UPDATE expediente SET cum = @cum
+            WHERE id_expediente = @id
+            RETURNING cum, uv_requeridas, fn_evaluar_cum(cum)";
+        await using var comando = new NpgsqlCommand(sql, conexion);
+        comando.Parameters.AddWithValue("cum", cum);
+        comando.Parameters.AddWithValue("id", id);
+        await using var lector = await comando.ExecuteReaderAsync();
+        if (!await lector.ReadAsync())
+            return NotFound(new { mensaje = "Expediente no encontrado" });
+        return Ok(new
         {
-            mensaje = "El CUM debe estar entre 0 y 10 y tener como maximo dos decimales"
+            mensaje = "Expediente evaluado correctamente",
+            idExpediente = id,
+            cum = lector.GetDecimal(0),
+            uvRequeridas = lector.IsDBNull(1) ? (short?)null : lector.GetInt16(1),
+            clasificacion = lector.GetString(2)
         });
     }
 
-    short? uvRequeridas = null;
-
-    string clasificacion;
-
-    // Clasificar segun el CUM
-
-    if (cum < 6.00m)
+    [HttpGet("candidatos")]
+    public async Task<IActionResult> ObtenerCandidatos(int? uv)
     {
-        clasificacion = "NO ELEGIBLE";
-    }
-    else if (cum <= 6.33m)
-    {
-        uvRequeridas = 16;
-        clasificacion = "CANDIDATO";
-    }
-    else if (cum <= 6.66m)
-    {
-        uvRequeridas = 12;
-        clasificacion = "CANDIDATO";
-    }
-    else if (cum <= 6.99m)
-    {
-        uvRequeridas = 8;
-        clasificacion = "CANDIDATO";
-    }
-    else
-    {
-        clasificacion = "NO REQUIERE PERA";
+        if (uv.HasValue && uv != 8 && uv != 12 && uv != 16)
+            return BadRequest(new { mensaje = "Las UV deben ser 8, 12 o 16" });
+        var candidatos = new List<object>();
+        await using var conexion = _conexion.ObtenerConexion();
+        await conexion.OpenAsync();
+        string sql = @"SELECT v.id_expediente, v.id_egresado, v.carnet, v.nombre,
+            v.correo, v.cum, v.uv_requeridas, v.fecha_registro, v.clasificacion
+            FROM vw_expedientes_egresados v
+            INNER JOIN egresado e ON e.id_egresado = v.id_egresado
+            INNER JOIN usuario u ON u.id_usuario = e.id_usuario
+            WHERE v.cum BETWEEN 6.00 AND 6.99 AND v.clasificacion = 'CANDIDATO'
+            AND u.activo = TRUE AND u.rol = 'ESTUDIANTE'";
+        if (uv.HasValue) sql += " AND v.uv_requeridas = @uv";
+        sql += " ORDER BY v.cum, v.nombre";
+        await using var comando = new NpgsqlCommand(sql, conexion);
+        if (uv.HasValue) comando.Parameters.AddWithValue("uv", (short)uv.Value);
+        await using var lector = await comando.ExecuteReaderAsync();
+        while (await lector.ReadAsync()) candidatos.Add(LeerExpediente(lector));
+        return Ok(candidatos);
     }
 
-    // Conectar con PostgreSQL
+    [HttpGet("{id:int}/record")]
+    public Task<IActionResult> ObtenerRecord(int id) => ServirRecord(id, false);
 
-    await using var conexion = _conexion.ObtenerConexion();
+    [HttpGet("{id:int}/record/descargar")]
+    public Task<IActionResult> DescargarRecord(int id) => ServirRecord(id, true);
 
-    await conexion.OpenAsync();
-
-    // Actualizar el expediente
-
-    string sql = @"
-        UPDATE expediente
-        SET cum = @cum,
-            uv_requeridas = @uv
-        WHERE id_expediente = @id";
-
-    await using var comando =
-        new NpgsqlCommand(sql, conexion);
-
-    comando.Parameters.AddWithValue("cum", cum);
-
-    comando.Parameters.Add(
-        "uv", NpgsqlTypes.NpgsqlDbType.Smallint
-    ).Value = (object?)uvRequeridas ?? DBNull.Value;
-
-    comando.Parameters.AddWithValue("id", id);
-
-    int filas = await comando.ExecuteNonQueryAsync();
-
-    if (filas == 0)
+    private async Task<IActionResult> ServirRecord(int id, bool descargar)
     {
-        return NotFound(new
-        {
-            mensaje = "Expediente no encontrado"
-        });
-    }
+        await using var conexion = _conexion.ObtenerConexion();
+        await conexion.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT archivo_record FROM expediente WHERE id_expediente = @id", conexion);
+        comando.Parameters.AddWithValue("id", id);
+        var resultado = await comando.ExecuteScalarAsync();
+        if (resultado is not string referencia || string.IsNullOrWhiteSpace(referencia))
+            return NotFound(new { mensaje = "Récord académico no encontrado" });
 
-    return Ok(new
-    {
-        mensaje = "Expediente evaluado correctamente",
-        idExpediente = id,
-        cum,
-        uvRequeridas,
-        clasificacion
-    });
-}
-
-
-// Consultar candidatos al PERA
-
-[HttpGet("candidatos")]
-public async Task<IActionResult> ObtenerCandidatos(int? uv)
-{
-    // Validar el filtro de unidades valorativas
-
-    if (uv.HasValue && uv != 8 && uv != 12 && uv != 16)
-    {
-        return BadRequest(new
-        {
-            mensaje = "Las UV deben ser 8, 12 o 16"
-        });
-    }
-
-    var candidatos = new List<object>();
-
-    await using var conexion = _conexion.ObtenerConexion();
-
-    await conexion.OpenAsync();
-
-    string sql = @"
-        SELECT
-            ex.id_expediente,
-            e.id_egresado,
-            e.carnet,
-            u.nombre,
-            u.correo,
-            ex.cum,
-            ex.uv_requeridas
-        FROM expediente ex
-        INNER JOIN egresado e
-            ON ex.id_egresado = e.id_egresado
-        INNER JOIN usuario u
-            ON e.id_usuario = u.id_usuario
-        WHERE ex.cum BETWEEN 6.00 AND 6.99
-          AND u.activo = true
-          AND u.rol = 'ESTUDIANTE'";
-
-    // Aplicar filtro cuando se indiquen las UV
-
-    if (uv.HasValue)
-    {
-        sql += " AND ex.uv_requeridas = @uv";
-    }
-
-    sql += " ORDER BY ex.cum ASC, u.nombre ASC";
-
-    await using var comando =
-        new NpgsqlCommand(sql, conexion);
-
-    if (uv.HasValue)
-    {
-        comando.Parameters.AddWithValue("uv", uv.Value);
-    }
-
-    await using var lector =
-        await comando.ExecuteReaderAsync();
-
-    while (await lector.ReadAsync())
-    {
-        candidatos.Add(new
-        {
-            idExpediente = lector.GetInt32(0),
-            idEgresado = lector.GetInt32(1),
-            carnet = lector.GetString(2),
-            nombre = lector.GetString(3),
-            correo = lector.GetString(4),
-            cum = lector.GetDecimal(5),
-
-            uvRequeridas = lector.IsDBNull(6)
-                ? (short?)null
-                : lector.GetInt16(6),
-
-            clasificacion = "CANDIDATO"
-        });
-    }
-
-    return Ok(candidatos);
-}
-
-// Consultar record academico en PDF
-
-[HttpGet("{id:int}/record")]
-public async Task<IActionResult> ObtenerRecord(int id)
-{
-    await using var conexion = _conexion.ObtenerConexion();
-
-    await conexion.OpenAsync();
-
-    string sql = @"
-        SELECT archivo_record
-        FROM expediente
-        WHERE id_expediente = @id";
-
-    await using var comando =
-        new NpgsqlCommand(sql, conexion);
-
-    comando.Parameters.AddWithValue("id", id);
-
-    var resultado = await comando.ExecuteScalarAsync();
-
-    if (resultado == null || resultado == DBNull.Value)
-    {
-        return NotFound(new
-        {
-            mensaje = "Record academico no encontrado"
-        });
-    }
-
-    string nombreArchivo = Path.GetFileName(
-        resultado.ToString()!
-    );
-
-    string ruta = Path.Combine(
-        Directory.GetCurrentDirectory(),
-        "Archivos",
-        "Records",
-        nombreArchivo
-    );
-
-    if (!System.IO.File.Exists(ruta))
-    {
-        return NotFound(new
-        {
-            mensaje = "El archivo PDF no existe"
-        });
-    }
-
-    return PhysicalFile(ruta, "application/pdf");
-}
-
-// Descargar record academico en PDF
-
-[HttpGet("{id:int}/record/descargar")]
-public async Task<IActionResult> DescargarRecord(int id)
-{
-    await using var conexion = _conexion.ObtenerConexion();
-
-    await conexion.OpenAsync();
-
-    string sql = @"
-        SELECT archivo_record
-        FROM expediente
-        WHERE id_expediente = @id";
-
-    await using var comando =
-        new NpgsqlCommand(sql, conexion);
-
-    comando.Parameters.AddWithValue("id", id);
-
-    var resultado = await comando.ExecuteScalarAsync();
-
-    if (resultado == null || resultado == DBNull.Value)
-    {
-        return NotFound(new
-        {
-            mensaje = "Record academico no encontrado"
-        });
-    }
-
-    string nombreArchivo = Path.GetFileName(
-        resultado.ToString()!
-    );
-
-    string ruta = Path.Combine(
-        Directory.GetCurrentDirectory(),
-        "Archivos",
-        "Records",
-        nombreArchivo
-    );
-
-    if (!System.IO.File.Exists(ruta))
-    {
-        return NotFound(new
-        {
-            mensaje = "El archivo PDF no existe"
-        });
-    }
-
-    return PhysicalFile(
-        ruta,
-        "application/pdf",
-        nombreArchivo
-    );
-}
-
+        // Solo se utiliza el nombre del archivo, nunca una ruta externa recibida de la BD.
+        string nombre = Path.GetFileName(referencia.Replace('\\', '/'));
+        if (string.IsNullOrWhiteSpace(nombre) || !nombre.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            return NotFound(new { mensaje = "Referencia de PDF inválida" });
+        string ruta = Path.Combine(_env.ContentRootPath, "Uploads", "records", nombre);
+        // Compatibilidad con documentos guardados antes de unificar las carpetas.
+        if (!System.IO.File.Exists(ruta))
+            ruta = Path.Combine(_env.ContentRootPath, "Archivos", "Records", nombre);
+        if (!System.IO.File.Exists(ruta))
+            return NotFound(new { mensaje = "El archivo PDF no existe" });
+        if (descargar) return PhysicalFile(ruta, "application/pdf", nombre);
+        return PhysicalFile(ruta, "application/pdf");
     }
 }

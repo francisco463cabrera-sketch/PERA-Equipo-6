@@ -1,389 +1,56 @@
-
-import { Injectable } from '@angular/core';
-
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { forkJoin, Observable } from 'rxjs';
 import { Grupo, DocenteTutor } from '../models/grupo';
-
 import { Incorporacion } from '../models/incorporacion';
+import { IncorporacionesService } from './incorporaciones';
+import { API_URL } from '../config/api.config';
 
-import {
-    IncorporacionesService
-} from './incorporaciones';
-
-@Injectable({
-    providedIn: 'root'
-})
-
+@Injectable({ providedIn: 'root' })
 export class GruposService {
-
-    // Docentes provisionales
-
-    private docentes: DocenteTutor[] = [
-
-        {
-            id: 1,
-            nombre: 'Ing. Carlos Martínez',
-            correo: 'carlos.martinez@ues.edu.sv'
-        },
-
-        {
-            id: 2,
-            nombre: 'Ing. Ana Hernández',
-            correo: 'ana.hernandez@ues.edu.sv'
-        },
-
-        {
-            id: 3,
-            nombre: 'Ing. José Ramírez',
-            correo: 'jose.ramirez@ues.edu.sv'
-        }
-
-    ];
-
-    // Grupos provisionales
-
-    private grupos: Grupo[] = [
-
-        {
-            id: 1,
-            numero: 1,
-            ciclo: 'II-2026',
-            idDocente: 1,
-            estudiantes: []
-        },
-
-        {
-            id: 2,
-            numero: 2,
-            ciclo: 'II-2026',
-            idDocente: 2,
-            estudiantes: []
-        }
-
-    ];
-
-    private siguienteId: number = 3;
-
-    // Inyeccion del servicio de incorporaciones
-
-    constructor(
-        private incorporacionesService:
-            IncorporacionesService
-    ) {}
-
-    // Obtener docentes
-
-    obtenerDocentes(): DocenteTutor[] {
-
-        return this.docentes;
-
-    }
-
-    // Obtener grupos
-
-    obtenerGrupos(): Grupo[] {
-
-        return this.grupos;
-
-    }
-
-    // Obtener docente por ID
-
-    obtenerDocente(
-        id: number
-    ): DocenteTutor | undefined {
-
-        return this.docentes.find(
-            docente => docente.id === id
-        );
-
-    }
-
-    // Obtener estudiantes incorporados
-
-    obtenerIncorporados(): Incorporacion[] {
-
-        return this.incorporacionesService
-            .obtenerIncorporados();
-
-    }
-
-    // Obtener integrantes de un grupo
-
-    obtenerIntegrantes(
-        idGrupo: number
-    ): Incorporacion[] {
-
-        const grupo = this.grupos.find(
-            g => g.id === idGrupo
-        );
-
-        if (!grupo) {
-
-            return [];
-
-        }
-
-        return this.obtenerIncorporados().filter(
-            registro =>
-                grupo.estudiantes.includes(registro.id)
-        );
-
-    }
-
-    // Obtener estudiantes sin grupo
-
-    obtenerSinGrupo(): Incorporacion[] {
-
-        return this.obtenerIncorporados().filter(
-            registro => {
-
-                const asignado = this.grupos.some(
-                    grupo =>
-                        grupo.ciclo === registro.ciclo
-                        &&
-                        grupo.estudiantes.includes(
-                            registro.id
-                        )
-                );
-
-                return !asignado;
-
-            }
-        );
-
-    }
-
-    // Obtener estudiantes disponibles
-    // para un grupo especifico
-
-    obtenerDisponibles(
-        idGrupo: number
-    ): Incorporacion[] {
-
-        const grupo = this.grupos.find(
-            g => g.id === idGrupo
-        );
-
-        if (!grupo) {
-
-            return [];
-
-        }
-
-        return this.obtenerSinGrupo().filter(
-            registro =>
-                registro.ciclo === grupo.ciclo
-        );
-
-    }
-
-    // Crear grupo
-
-    crearGrupo(
-        numero: number,
-        ciclo: string,
-        idDocente: number
-    ): boolean {
-
-        if (
-            !Number.isInteger(numero)
-            || numero <= 0
-            || !/^(I|II)-\d{4}$/.test(ciclo)
-            || !this.obtenerDocente(idDocente)
-        ) {
-
-            return false;
-
-        }
-
-        const existe = this.grupos.some(
-            grupo =>
-                grupo.numero === numero
-                &&
-                grupo.ciclo === ciclo
-        );
-
-        if (existe) {
-
-            return false;
-
-        }
-
-        this.grupos.push({
-
-            id: this.siguienteId++,
-
-            numero: numero,
-
-            ciclo: ciclo,
-
-            idDocente: idDocente,
-
-            estudiantes: []
-
+    private http = inject(HttpClient);
+    private incorporaciones = inject(IncorporacionesService);
+    private url = `${API_URL}/grupos`;
+    private grupos = signal<Grupo[]>([]);
+    private docentes = signal<DocenteTutor[]>([]);
+    readonly cargando = signal(false);
+    readonly error = signal('');
+    constructor() { this.recargar(); }
+    recargar(): void {
+        this.cargando.set(true);
+        this.error.set('');
+        this.incorporaciones.recargar();
+        forkJoin({ grupos: this.http.get<Grupo[]>(this.url), docentes: this.http.get<DocenteTutor[]>(`${this.url}/docentes`) }).subscribe({
+            next: r => { this.grupos.set(r.grupos); this.docentes.set(r.docentes); this.cargando.set(false); },
+            error: () => { this.error.set('No se pudieron consultar grupos y docentes.'); this.cargando.set(false); }
         });
-
-        return true;
-
     }
-
-    // Editar grupo
-
-    editarGrupo(
-        id: number,
-        numero: number,
-        ciclo: string,
-        idDocente: number
-    ): boolean {
-
-        const grupo = this.grupos.find(
-            g => g.id === id
-        );
-
-        if (!grupo) {
-
-            return false;
-
-        }
-
-        if (
-            !Number.isInteger(numero)
-            || numero <= 0
-            || !/^(I|II)-\d{4}$/.test(ciclo)
-            || !this.obtenerDocente(idDocente)
-        ) {
-
-            return false;
-
-        }
-
-        // No cambiar ciclo si tiene estudiantes
-
-        if (
-            grupo.estudiantes.length > 0
-            &&
-            grupo.ciclo !== ciclo
-        ) {
-
-            return false;
-
-        }
-
-        const duplicado = this.grupos.some(
-            g =>
-                g.id !== id
-                &&
-                g.numero === numero
-                &&
-                g.ciclo === ciclo
-        );
-
-        if (duplicado) {
-
-            return false;
-
-        }
-
-        grupo.numero = numero;
-
-        grupo.ciclo = ciclo;
-
-        grupo.idDocente = idDocente;
-
-        return true;
-
+    obtenerGrupos(): Grupo[] { return this.grupos(); }
+    obtenerDocentes(): DocenteTutor[] { return this.docentes(); }
+    obtenerDocente(id: number) { return this.docentes().find(d => d.id === id); }
+    obtenerIncorporados(): Incorporacion[] { return this.incorporaciones.obtenerIncorporados(); }
+    obtenerIntegrantes(id: number): Incorporacion[] {
+        const grupo = this.grupos().find(g => g.id === id);
+        return this.obtenerIncorporados().filter(r => grupo?.estudiantes.includes(r.id));
     }
-
-    // Eliminar grupo
-
-    eliminarGrupo(id: number): boolean {
-
-        const grupo = this.grupos.find(
-            g => g.id === id
-        );
-
-        if (!grupo) {
-
-            return false;
-
-        }
-
-        if (grupo.estudiantes.length > 0) {
-
-            return false;
-
-        }
-
-        this.grupos = this.grupos.filter(
-            g => g.id !== id
-        );
-
-        return true;
-
+    obtenerSinGrupo(): Incorporacion[] {
+        return this.obtenerIncorporados().filter(r => !this.grupos().some(g => g.estudiantes.includes(r.id)));
     }
-
-    // Asignar estudiante
-
-    asignarEstudiante(
-        idGrupo: number,
-        idIncorporacion: number
-    ): boolean {
-
-        const grupo = this.grupos.find(
-            g => g.id === idGrupo
-        );
-
-        if (!grupo) {
-
-            return false;
-
-        }
-
-        const estudiante = this.obtenerDisponibles(
-            idGrupo
-        ).find(
-            registro => registro.id === idIncorporacion
-        );
-
-        if (!estudiante) {
-
-            return false;
-
-        }
-
-        grupo.estudiantes.push(idIncorporacion);
-
-        return true;
-
+    obtenerDisponibles(id: number): Incorporacion[] {
+        const grupo = this.grupos().find(g => g.id === id);
+        return grupo ? this.obtenerSinGrupo().filter(r => r.ciclo === grupo.ciclo) : [];
     }
-
-    // Retirar estudiante
-
-    retirarEstudiante(
-        idGrupo: number,
-        idIncorporacion: number
-    ): boolean {
-
-        const grupo = this.grupos.find(
-            g => g.id === idGrupo
-        );
-
-        if (
-            !grupo
-            ||
-            !grupo.estudiantes.includes(idIncorporacion)
-        ) {
-
-            return false;
-
-        }
-
-        grupo.estudiantes = grupo.estudiantes.filter(
-            id => id !== idIncorporacion
-        );
-
-        return true;
-
+    crearGrupo(numero: number, ciclo: string, idDocente: number): Observable<unknown> {
+        return this.http.post(this.url, { numero, ciclo, idDocente });
     }
-
+    editarGrupo(id: number, numero: number, ciclo: string, idDocente: number): Observable<unknown> {
+        return this.http.put(`${this.url}/${id}`, { numero, ciclo, idDocente });
+    }
+    eliminarGrupo(id: number): Observable<unknown> { return this.http.delete(`${this.url}/${id}`); }
+    asignarEstudiante(id: number, idIncorporacion: number): Observable<unknown> {
+        return this.http.post(`${this.url}/${id}/estudiantes`, { idIncorporacion });
+    }
+    retirarEstudiante(id: number, idIncorporacion: number): Observable<unknown> {
+        return this.http.delete(`${this.url}/${id}/estudiantes/${idIncorporacion}`);
+    }
 }

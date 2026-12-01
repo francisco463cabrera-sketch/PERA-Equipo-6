@@ -1,3 +1,5 @@
+
+using Npgsql;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using PERA.API.Data;
@@ -11,46 +13,119 @@ namespace PERA.API.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
-    private readonly PeraStore _s;
-    private readonly IWebHostEnvironment _env;
+   private readonly PeraStore _s;
+private readonly IWebHostEnvironment _env;
+private readonly ConexionPostgreSQL _conexion;
 
-    public AuthController(PeraStore store, IWebHostEnvironment env)
-    {
-        _s = store;
-        _env = env;
-    }
-
+public AuthController(
+    PeraStore store,
+    IWebHostEnvironment env,
+    ConexionPostgreSQL conexion)
+{
+    _s = store;
+    _env = env;
+    _conexion = conexion;
+}
     // POST api/auth/login
     // El rol lo define el servidor, no el selector del login.
-    [HttpPost("login")]
-    public IActionResult Login(LoginRequest solicitud)
+   
+[HttpPost("login")]
+public async Task<IActionResult> Login(LoginRequest solicitud)
+{
+    if (string.IsNullOrWhiteSpace(solicitud.Correo) ||
+        string.IsNullOrWhiteSpace(solicitud.Contrasena))
     {
-        if (string.IsNullOrWhiteSpace(solicitud.Correo) || string.IsNullOrWhiteSpace(solicitud.Contrasena))
-            return BadRequest(new { mensaje = "Completa todos los campos." });
-
-        var correo = solicitud.Correo.Trim().ToLowerInvariant();
-        var usuario = _s.Usuarios.FirstOrDefault(u => u.Correo == correo);
-
-        if (usuario is null || !Contrasenas.Verificar(solicitud.Contrasena, usuario.ContrasenaHash, usuario.Sal))
-            return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
-
-        return Ok(new
+        return BadRequest(new
         {
-            id = usuario.Id,
-            idReferencia = usuario.IdReferencia,
-            nombre = usuario.Nombre,
-            correo = usuario.Correo,
-            rol = usuario.Rol
+            mensaje = "Completa todos los campos."
         });
     }
 
-    // GET api/auth/correo-disponible?correo=...
-    [HttpGet("correo-disponible")]
-    public IActionResult CorreoDisponible([FromQuery] string correo)
+    string correo = solicitud.Correo.Trim().ToLowerInvariant();
+
+    using var conexion = _conexion.ObtenerConexion();
+
+    await conexion.OpenAsync();
+
+    string sql = @"
+        SELECT
+            u.id_usuario,
+            u.nombre,
+            u.correo,
+            u.clave_hash,
+            u.rol,
+            e.id_egresado
+        FROM usuario u
+        LEFT JOIN egresado e
+            ON u.id_usuario = e.id_usuario
+        WHERE u.correo = @correo
+        AND u.activo = TRUE";
+
+    using var comando = new NpgsqlCommand(sql, conexion);
+
+    comando.Parameters.AddWithValue("correo", correo);
+
+    using var lector = await comando.ExecuteReaderAsync();
+
+    if (!await lector.ReadAsync())
     {
-        var c = (correo ?? "").Trim().ToLowerInvariant();
-        return Ok(new { disponible = !_s.Usuarios.Any(u => u.Correo == c) });
+        return Unauthorized(new
+        {
+            mensaje = "Correo o contraseña incorrectos."
+        });
     }
+
+    string claveHash = lector.GetString(3);
+
+    string[] partes = claveHash.Split(':');
+
+    if (partes.Length != 2)
+    {
+        return Unauthorized(new
+        {
+            mensaje = "Credenciales incorrectas."
+        });
+    }
+
+    bool contrasenaValida;
+
+    try
+    {
+        contrasenaValida = Contrasenas.Verificar(
+            solicitud.Contrasena,
+            partes[0],
+            partes[1]
+        );
+    }
+    catch (FormatException)
+    {
+        contrasenaValida = false;
+    }
+
+    if (!contrasenaValida)
+    {
+        return Unauthorized(new
+        {
+            mensaje = "Correo o contraseña incorrectos."
+        });
+    }
+
+    int idUsuario = lector.GetInt32(0);
+
+    int? idReferencia = lector.IsDBNull(5)
+        ? idUsuario
+        : lector.GetInt32(5);
+
+    return Ok(new
+    {
+        id = idUsuario,
+        idReferencia = idReferencia,
+        nombre = lector.GetString(1),
+        correo = lector.GetString(2),
+        rol = lector.GetString(4)
+    });
+}
+
 
     // POST api/auth/registro  (multipart/form-data)
     [HttpPost("registro")]

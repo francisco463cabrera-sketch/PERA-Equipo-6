@@ -1,33 +1,16 @@
-// Estados del temario
-
-export type EstadoTemario =
-    'BORRADOR' |
-    'PUBLICADO';
-
-// Modelo del temario academico
-
+export type EstadoTemario = 'BORRADOR' | 'PUBLICADO';
 export interface Temario {
-
     id: number;
-
     titulo: string;
-
-    descripcion: string;
-
+    idGrupo: number;
+    numeroGrupo: number;
+    idCoordinador: number;
     ciclo: string;
-
-    archivo: File;
-
+    descripcion: string | null;
     nombreArchivo: string;
-
-    tamano: number;
-
+    tamano: number | null;
     urlArchivo: string;
-
     estado: EstadoTemario;
-
-    fechaCreacion: string;
-
+    fechaCreacion: string | null;
     fechaPublicacion: string | null;
-
 }

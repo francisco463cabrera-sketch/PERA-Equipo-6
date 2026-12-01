@@ -1,5 +1,6 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { forkJoin, Subscription } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
 
@@ -30,7 +31,7 @@ import {
 
 })
 
-export class Reportes {
+export class Reportes implements OnInit, OnDestroy {
 
     // Configuracion del reporte
 
@@ -48,22 +49,47 @@ export class Reportes {
 
     ];
 
-    // Inyeccion del servicio
+    indicadores: IndicadoresReporte = {
+        expedientes: 0, candidatos: 0, incorporados: 0, pendientes: 0,
+        noElegibles: 0, grupos: 0, docentes: 0, asignados: 0, sinGrupo: 0,
+        avisosPublicados: 0, temariosPublicados: 0
+    };
+    rangosCum: RangoCum[] = [];
+    reporteActual: DatosReporte = { titulo: 'Reporte', encabezados: ['Datos'], filas: [] };
+    cargando = false;
+    disponible = false;
+    private consulta?: Subscription;
 
-    constructor(
+    constructor(private reportesService: ReportesService, private cdr: ChangeDetectorRef) {}
 
-        private reportesService: ReportesService
+    ngOnInit(): void { this.cargar(); }
+    ngOnDestroy(): void { this.consulta?.unsubscribe(); }
 
-    ) {}
-
-    // Obtener indicadores
-
-    get indicadores(): IndicadoresReporte {
-
-        return this.reportesService.obtenerIndicadores(
-            this.cicloSeleccionado
-        );
-
+    cargar(): void {
+        this.consulta?.unsubscribe();
+        this.cargando = true;
+        this.disponible = false;
+        this.mensaje = '';
+        const ciclo = this.tipoReporte === 'CANDIDATOS' ? 'todos' : this.cicloSeleccionado;
+        this.consulta = forkJoin({
+            indicadores: this.reportesService.obtenerIndicadores(ciclo),
+            rangos: this.reportesService.obtenerRangosCum(),
+            reporte: this.reportesService.generarReporte(this.tipoReporte, ciclo)
+        }).subscribe({
+            next: datos => {
+                this.indicadores = datos.indicadores;
+                this.rangosCum = datos.rangos;
+                this.reporteActual = datos.reporte;
+                this.cargando = false;
+                this.disponible = true;
+                this.cdr.markForCheck();
+            },
+            error: error => {
+                this.cargando = false;
+                this.mensaje = error.error?.mensaje || 'No se pudieron cargar los reportes. Verifica la API.';
+                this.cdr.markForCheck();
+            }
+        });
     }
 
     // Obtener tarjetas principales
@@ -111,14 +137,6 @@ export class Reportes {
             }
 
         ];
-
-    }
-
-    // Obtener rangos de CUM
-
-    get rangosCum(): RangoCum[] {
-
-        return this.reportesService.obtenerRangosCum();
 
     }
 
@@ -226,25 +244,10 @@ export class Reportes {
 
     }
 
-    // Obtener reporte seleccionado
-
-    get reporteActual(): DatosReporte {
-
-        return this.reportesService.generarReporte(
-
-            this.tipoReporte,
-
-            this.tipoReporte === 'CANDIDATOS'
-                ? 'todos'
-                : this.cicloSeleccionado
-
-        );
-
-    }
-
     // Exportar CSV
 
     exportarCSV(): void {
+        if (!this.disponible) return;
 
         this.reportesService.exportarCSV(
 
@@ -257,6 +260,7 @@ export class Reportes {
     // Imprimir reporte o guardar como PDF
 
     imprimirReporte(): void {
+        if (!this.disponible) return;
 
         const reporte = this.reporteActual;
 

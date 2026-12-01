@@ -1,6 +1,13 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject, DestroyRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { API_URL } from '../../../config/api.config';
+
+interface Indicador { titulo: string; cantidad: number; icono: string; }
+interface RangoCum { rango: string; uv: number; cantidad: number; }
+interface Actividad { id: string; titulo: string; descripcion: string; fecha: string; icono: string; }
+interface DatosDashboard { indicadores: Indicador[]; rangosCum: RangoCum[]; actividades: Actividad[]; }
 
 @Component({
     selector: 'app-inicio',
@@ -8,64 +15,17 @@ import { RouterLink } from '@angular/router';
     templateUrl: './inicio.html',
     styleUrl: './inicio.css'
 })
+export class Inicio implements OnInit {
+    private http = inject(HttpClient);
+    private cd = inject(ChangeDetectorRef);
+    private destroyRef = inject(DestroyRef);
 
-export class Inicio {
-
-    // Datos provisionales para el desarrollo
-
-    indicadores = [
-
-        {
-            titulo: 'Estudiantes registrados',
-            cantidad: 32,
-            icono: 'bi-people'
-        },
-
-        {
-            titulo: 'Candidatos al PERA',
-            cantidad: 24,
-            icono: 'bi-person-lines-fill'
-        },
-
-        {
-            titulo: 'Estudiantes incorporados',
-            cantidad: 18,
-            icono: 'bi-person-check'
-        },
-
-        {
-            titulo: 'Grupos activos',
-            cantidad: 3,
-            icono: 'bi-diagram-3'
-        }
-
-    ];
-
-    // Clasificacion por CUM
-
-    rangosCum = [
-
-        {
-            rango: '6.00 - 6.33',
-            uv: 16,
-            cantidad: 8
-        },
-
-        {
-            rango: '6.34 - 6.66',
-            uv: 12,
-            cantidad: 10
-        },
-
-        {
-            rango: '6.67 - 6.99',
-            uv: 8,
-            cantidad: 6
-        }
-
-    ];
-
-    // Accesos rapidos
+    indicadores: Indicador[] = [];
+    rangosCum: RangoCum[] = [];
+    actividades: Actividad[] = [];
+    cargando = false;
+    datosDisponibles = false;
+    error = '';
 
     accesos = [
 
@@ -107,56 +67,37 @@ export class Inicio {
 
     ];
 
-    // Actividad reciente de demostracion
-
-    actividades = [
-
-        {
-            id: 1,
-            titulo: 'Nuevo estudiante registrado',
-            descripcion: 'Se recibió un expediente académico.',
-            fecha: '29/11/2026',
-            icono: 'bi-person-plus'
-        },
-
-        {
-            id: 2,
-            titulo: 'Incorporación confirmada',
-            descripcion: 'Un estudiante fue incorporado al PERA.',
-            fecha: '28/11/2026',
-            icono: 'bi-person-check'
-        },
-
-        {
-            id: 3,
-            titulo: 'Aviso publicado',
-            descripcion: 'Se publicó un aviso académico.',
-            fecha: '27/11/2026',
-            icono: 'bi-megaphone'
-        }
-
-    ];
-
-    // Calcular el porcentaje para las barras
-
-    calcularPorcentaje(cantidad: number): number {
-
-        let total = 0;
-
-        for (const rango of this.rangosCum) {
-
-            total += rango.cantidad;
-
-        }
-
-        if (total === 0) {
-
-            return 0;
-
-        }
-
-        return (cantidad / total) * 100;
-
+    ngOnInit(): void {
+        this.cargarDashboard();
     }
 
+    cargarDashboard(): void {
+        if (this.cargando) return;
+        this.cargando = true;
+        this.error = '';
+        this.http.get<DatosDashboard>(`${API_URL}/dashboard`)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: datos => {
+                    this.indicadores = datos.indicadores;
+                    this.rangosCum = datos.rangosCum;
+                    this.actividades = datos.actividades;
+                    this.datosDisponibles = true;
+                    this.cargando = false;
+                    this.cd.markForCheck();
+                },
+                error: () => {
+                    this.error = this.datosDisponibles
+                        ? 'No se pudieron actualizar los datos. Se muestra la ultima consulta exitosa.'
+                        : 'No se pudo consultar el dashboard. Verifica que la API este ejecutandose.';
+                    this.cargando = false;
+                    this.cd.markForCheck();
+                }
+            });
+    }
+
+    calcularPorcentaje(cantidad: number): number {
+        const total = this.rangosCum.reduce((suma, rango) => suma + rango.cantidad, 0);
+        return total > 0 ? cantidad / total * 100 : 0;
+    }
 }

@@ -1,7 +1,7 @@
 
 
 
-import { Component } from '@angular/core';
+import { Component, signal }  from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
@@ -48,6 +48,22 @@ export class Incorporaciones {
 
     // Variables de los filtros
 
+    ocupado = signal(false);
+    candidatoId = 0;
+    nuevoCiclo = 'II-2026';
+    get candidatosDisponibles() { return this.incorporacionesService.candidatos(); }
+    get errorCarga() { return this.incorporacionesService.error(); }
+    get cargando() { return this.incorporacionesService.cargando(); }
+    recargar(): void { this.incorporacionesService.recargar(); }
+    formato(valor: number, decimales = 0): string { return Number.isFinite(valor) ? valor.toFixed(decimales) : '—'; }
+    crearIncorporacion(): void {
+        if (this.ocupado() || !this.candidatoId || !this.nuevoCiclo) return;
+        this.ocupado.set(true);
+        this.incorporacionesService.crear(Number(this.candidatoId), this.nuevoCiclo).subscribe({
+            next: () => { this.ocupado.set(false); this.candidatoId = 0; this.mostrarMensaje('Incorporación pendiente creada.', 'exito'); },
+            error: e => { this.ocupado.set(false); this.mostrarMensaje(e.error?.mensaje ?? 'No se pudo crear la incorporación.', 'error'); }
+        });
+    }
     busqueda: string = '';
 
     filtro: string = 'todos';
@@ -138,7 +154,7 @@ export class Incorporaciones {
         private expedientesService:
             ExpedientesService
 
-    ) {}
+    ) { this.incorporacionesService.recargar(); }
 
     // Obtener incorporaciones
 
@@ -300,7 +316,7 @@ export class Incorporaciones {
 
             &&
 
-            this.ciclos.includes(this.cicloSeleccionado)
+            !!this.cicloSeleccionado && !this.ocupado()
 
             &&
 
@@ -314,156 +330,25 @@ export class Incorporaciones {
 
     }
 
-    // Confirmar incorporacion
-
     confirmarIncorporacion(): void {
-
-        if (
-            !this.puedeConfirmar
-            || !this.incorporacionSeleccionada
-        ) {
-
-            this.mostrarMensaje(
-
-                'Completa todas las verificaciones requeridas.',
-
-                'error'
-
-            );
-
-            return;
-
-        }
-
-        const confirmado = window.confirm(
-
-            '¿Deseas confirmar la incorporación de '
-
-            + this.incorporacionSeleccionada.estudiante.nombre
-
-            + ' al PERA?'
-
-        );
-
-        if (!confirmado) {
-
-            return;
-
-        }
-
-        const resultado =
-            this.incorporacionesService
-                .confirmarIncorporacion(
-
-                    this.incorporacionSeleccionada.id,
-
-                    this.cicloSeleccionado,
-
-                    this.expedienteVerificado,
-
-                    this.requisitosVerificados,
-
-                    this.observaciones
-
-                );
-
-        if (resultado) {
-
-            this.mostrarMensaje(
-
-                'La incorporación fue registrada correctamente.',
-
-                'exito'
-
-            );
-
-            this.cerrarDetalle();
-
-            this.filtro = 'todos';
-
-        } else {
-
-            this.mostrarMensaje(
-
-                'No fue posible confirmar la incorporación.',
-
-                'error'
-
-            );
-
-        }
-
+        const r = this.incorporacionSeleccionada;
+        if (!r || !this.puedeConfirmar || this.ocupado()) return;
+        if (!window.confirm('¿Confirmar incorporación al PERA?')) return;
+        this.ocupado.set(true);
+        this.incorporacionesService.confirmarIncorporacion(r.id, r.ciclo ?? '', this.expedienteVerificado, this.requisitosVerificados).subscribe({
+            next: () => { this.ocupado.set(false); this.cerrarDetalle(); this.filtro = 'todos'; this.mostrarMensaje('Incorporación confirmada.', 'exito'); },
+            error: e => { this.ocupado.set(false); this.mostrarMensaje(e.error?.mensaje ?? e.message ?? 'No se pudo confirmar.', 'error'); }
+        });
     }
-
-    // Registrar como no elegible
-
     marcarNoElegible(): void {
-
-        if (
-            !this.incorporacionSeleccionada
-            || !this.observaciones.trim()
-        ) {
-
-            this.mostrarMensaje(
-
-                'Debes escribir una justificación.',
-
-                'error'
-
-            );
-
-            return;
-
-        }
-
-        const confirmado = window.confirm(
-
-            '¿Deseas registrar al estudiante como no elegible?'
-
-        );
-
-        if (!confirmado) {
-
-            return;
-
-        }
-
-        const resultado =
-            this.incorporacionesService
-                .marcarNoElegible(
-
-                    this.incorporacionSeleccionada.id,
-
-                    this.observaciones
-
-                );
-
-        if (resultado) {
-
-            this.mostrarMensaje(
-
-                'La evaluación fue registrada correctamente.',
-
-                'exito'
-
-            );
-
-            this.cerrarDetalle();
-
-            this.filtro = 'todos';
-
-        } else {
-
-            this.mostrarMensaje(
-
-                'No fue posible registrar la evaluación.',
-
-                'error'
-
-            );
-
-        }
-
+        const r = this.incorporacionSeleccionada;
+        if (!r || r.estado !== 'PENDIENTE' || this.ocupado()) return;
+        if (!window.confirm('¿Marcar al estudiante como no elegible?')) return;
+        this.ocupado.set(true);
+        this.incorporacionesService.marcarNoElegible(r.id).subscribe({
+            next: () => { this.ocupado.set(false); this.cerrarDetalle(); this.filtro = 'todos'; this.mostrarMensaje('Evaluación registrada.', 'exito'); },
+            error: e => { this.ocupado.set(false); this.mostrarMensaje(e.error?.mensaje ?? e.message ?? 'No se pudo registrar.', 'error'); }
+        });
     }
 
     // Mostrar mensaje

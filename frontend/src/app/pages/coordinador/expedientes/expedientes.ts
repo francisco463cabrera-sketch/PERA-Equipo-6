@@ -1,7 +1,7 @@
 
 
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
@@ -41,9 +41,10 @@ export class Expedientes {
 
     constructor(
 
-        private expedientesService: ExpedientesService
+        public expedientesService: ExpedientesService,
+        private cdr: ChangeDetectorRef
 
-    ) {}
+    ) { this.expedientesService.recargar(); }
 
     // Obtener estudiantes
 
@@ -160,6 +161,12 @@ export class Expedientes {
     verExpediente(estudiante: Estudiante): void {
 
         this.estudianteSeleccionado = estudiante;
+        this.cumNuevo = Number.isFinite(estudiante.cum) ? estudiante.cum : null;
+        this.errorDetalle = '';
+        this.expedientesService.obtenerDetalle(estudiante.id).subscribe({
+            next: detalle => { if (this.estudianteSeleccionado?.id === estudiante.id) this.estudianteSeleccionado = detalle; this.cdr.markForCheck(); },
+            error: () => { this.errorDetalle = 'No se pudo cargar el detalle.'; this.cdr.markForCheck(); }
+        });
 
         this.filtroMaterias = 'todos';
 
@@ -224,5 +231,32 @@ export class Expedientes {
         return materias;
 
     }
+
+
+    errorDetalle = '';
+    mostrarNumero(valor: number, decimales?: number): string {
+        return Number.isFinite(valor) ? (decimales === undefined ? String(valor) : valor.toFixed(decimales)) : '—';
+    }
+
+    cumNuevo: number | null = null;
+    guardando = false;
+    evaluar(): void {
+        const id = this.estudianteSeleccionado?.id;
+        const cum = this.cumNuevo;
+        if (id === undefined || cum === null || !Number.isFinite(cum) || cum < 0 || cum > 10 || Math.abs(cum * 100 - Math.round(cum * 100)) > 0.000001) {
+            this.errorDetalle = 'Ingresa un CUM válido de 0 a 10 con máximo dos decimales.'; return;
+        }
+        this.guardando = true;
+        this.errorDetalle = '';
+        this.expedientesService.evaluar(id, cum).subscribe({
+            next: () => {
+                this.guardando = false;
+                if (this.estudianteSeleccionado?.id === id) this.verExpediente(this.estudianteSeleccionado);
+                this.cdr.markForCheck();
+            },
+            error: e => { this.guardando = false; this.errorDetalle = e.error?.mensaje || 'No se pudo evaluar el expediente.'; this.cdr.markForCheck(); }
+        });
+    }
+    verPdf(id: number): void { window.open(this.expedientesService.urlRecord(id), '_blank', 'noopener,noreferrer'); }
 
 }

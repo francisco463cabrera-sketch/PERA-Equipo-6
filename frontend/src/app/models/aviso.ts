@@ -32,7 +32,7 @@ export interface Aviso {
 
     estado: EstadoAviso;
 
-    tipoDestinatario: TipoDestinatario;
+    tipoDestinatario: TipoDestinatario | null;
 
     idDestinatario: number | null;
 
@@ -40,7 +40,7 @@ export interface Aviso {
 
     remitente: string;
 
-    fechaCreacion: string;
+    fechaCreacion: string | null;
 
     fechaEmision: string | null;
 

@@ -19,7 +19,7 @@
         <button
             type="button"
             class="btn-principal"
-            (click)="nuevoTemario()"
+            (click)="nuevoTemario()" [disabled]="ocupado"
         >
 
             <i class="bi bi-plus-lg"></i>
@@ -36,13 +36,13 @@
         <i class="bi bi-info-circle"></i>
 
         <p>
-            Los documentos se almacenan temporalmente.
-            La publicación definitiva requiere
-            conexión con la API.
+            Los documentos se guardan en el servidor y se publican para el grupo seleccionado.
         </p>
 
     </div>
 
+    @if (servicio.error()) { <p class="error-archivo">{{ servicio.error() }}</p> }
+    @if (servicio.cargando()) { <p>Cargando temarios...</p> }
     <!-- Mensajes -->
 
     @if (mensaje) {
@@ -128,7 +128,7 @@
                     type="button"
                     class="btn-secundario"
                     aria-label="Cerrar formulario"
-                    (click)="cerrarFormulario()"
+                    (click)="cerrarFormulario()" [disabled]="ocupado"
                 >
 
                     <i class="bi bi-x-lg"></i>
@@ -153,7 +153,7 @@
                         type="text"
                         id="titulo"
                         name="titulo"
-                        maxlength="120"
+                        maxlength="180"
                         required
                         placeholder="Ejemplo: Temario general del PERA"
                         [(ngModel)]="titulo"
@@ -161,74 +161,20 @@
 
                     <small>
 
-                        {{ titulo.length }}/120 caracteres
+                        {{ titulo.length }}/180 caracteres
 
                     </small>
 
                 </div>
 
-                <!-- Ciclo academico -->
-
                 <div class="campo">
-
-                    <label for="ciclo">
-
-                        Ciclo académico *
-
-                    </label>
-
-                    <select
-                        id="ciclo"
-                        name="ciclo"
-                        required
-                        [(ngModel)]="cicloSeleccionado"
-                    >
-
-                        <option value="">
-
-                            Seleccionar ciclo
-
-                        </option>
-
-                        @for (ciclo of ciclos; track ciclo) {
-
-                            <option [value]="ciclo">
-
-                                {{ ciclo }}
-
-                            </option>
-
+                    <label for="grupo">Grupo académico *</label>
+                    <select id="grupo" name="grupo" [(ngModel)]="idGrupo" required>
+                        <option [ngValue]="0">Seleccionar grupo</option>
+                        @for (grupo of grupos; track grupo.id) {
+                            <option [ngValue]="grupo.id">Grupo {{ grupo.numero }} — {{ grupo.ciclo }}</option>
                         }
-
                     </select>
-
-                </div>
-
-                <!-- Descripcion -->
-
-                <div class="campo">
-
-                    <label for="descripcion">
-
-                        Descripción del temario
-
-                    </label>
-
-                    <textarea
-                        id="descripcion"
-                        name="descripcion"
-                        rows="4"
-                        maxlength="1000"
-                        placeholder="Describe brevemente los contenidos académicos..."
-                        [(ngModel)]="descripcion"
-                    ></textarea>
-
-                    <small>
-
-                        {{ descripcion.length }}/1000 caracteres
-
-                    </small>
-
                 </div>
 
                 <!-- Seleccion del documento PDF -->
@@ -359,7 +305,7 @@
                     <button
                         type="button"
                         class="btn-secundario"
-                        (click)="cerrarFormulario()"
+                        (click)="cerrarFormulario()" [disabled]="ocupado"
                     >
 
                         Cancelar
@@ -369,7 +315,7 @@
                     <button
                         type="submit"
                         class="btn-secundario"
-                        [disabled]="!formularioValido"
+                        [disabled]="!formularioValido || ocupado"
                     >
 
                         <i class="bi bi-floppy"></i>
@@ -381,7 +327,7 @@
                     <button
                         type="button"
                         class="btn-principal"
-                        [disabled]="!formularioValido"
+                        [disabled]="!formularioValido || ocupado"
                         (click)="publicarDesdeFormulario()"
                     >
 
@@ -519,7 +465,7 @@
 
                             <h3>{{ temario.titulo }}</h3>
 
-                            <p>Ciclo {{ temario.ciclo }}</p>
+                            <p>Grupo {{ temario.numeroGrupo }} · Ciclo {{ temario.ciclo }}</p>
 
                         </div>
 
@@ -538,15 +484,6 @@
                         </span>
 
                     </div>
-
-                    <p class="descripcion">
-
-                        {{
-                            temario.descripcion
-                            || 'Sin descripción adicional.'
-                        }}
-
-                    </p>
 
                     <div class="datos-archivo">
 
@@ -611,8 +548,7 @@
 
                         <a
                             class="btn-secundario"
-                            [href]="temario.urlArchivo"
-                            [attr.download]="temario.nombreArchivo"
+                            [href]="temario.urlArchivo + '?descargar=true'"
                         >
 
                             <i class="bi bi-download"></i>
@@ -626,7 +562,7 @@
                             <button
                                 type="button"
                                 class="btn-secundario"
-                                (click)="editarTemario(temario)"
+                                (click)="editarTemario(temario)" [disabled]="ocupado"
                             >
 
                                 <i class="bi bi-pencil"></i>
@@ -638,7 +574,7 @@
                             <button
                                 type="button"
                                 class="btn-eliminar"
-                                (click)="eliminarTemario(temario)"
+                                (click)="eliminarTemario(temario)" [disabled]="ocupado"
                             >
 
                                 <i class="bi bi-trash"></i>
@@ -650,7 +586,7 @@
                             <button
                                 type="button"
                                 class="btn-principal"
-                                (click)="publicarTemario(temario)"
+                                (click)="publicarTemario(temario)" [disabled]="ocupado"
                             >
 
                                 <i class="bi bi-send"></i>
@@ -730,7 +666,7 @@
 
                     <span>Ciclo académico</span>
 
-                    <strong>{{ temario.ciclo }}</strong>
+                    <strong>Grupo {{ temario.numeroGrupo }} · {{ temario.ciclo }}</strong>
 
                 </article>
 
@@ -764,18 +700,6 @@
 
                 <article>
 
-                    <span>Fecha de creación</span>
-
-                    <strong>
-
-                        {{ temario.fechaCreacion | date:'dd/MM/yyyy' }}
-
-                    </strong>
-
-                </article>
-
-                <article>
-
                     <span>Fecha de publicación</span>
 
                     <strong>
@@ -791,17 +715,6 @@
                 </article>
 
             </div>
-
-            <h3 class="subtitulo">Descripción</h3>
-
-            <p class="descripcion-completa">
-
-                {{
-                    temario.descripcion
-                    || 'Sin descripción adicional.'
-                }}
-
-            </p>
 
             <div class="acciones">
 
@@ -820,8 +733,7 @@
 
                 <a
                     class="btn-principal"
-                    [href]="temario.urlArchivo"
-                    [attr.download]="temario.nombreArchivo"
+                    [href]="temario.urlArchivo + '?descargar=true'"
                 >
 
                     <i class="bi bi-download"></i>

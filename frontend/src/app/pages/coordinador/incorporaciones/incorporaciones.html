@@ -23,7 +23,7 @@
         <p>
             Verifica los requisitos académicos antes
             de confirmar una incorporación.
-            Datos de demostración.
+            Los datos se consultan desde PostgreSQL.
         </p>
 
     </div>
@@ -61,6 +61,27 @@
 
     }
 
+    @if (errorCarga) { <div class="mensaje error">{{ errorCarga }} <button type="button" (click)="recargar()">Reintentar</button></div> }
+    @if (cargando) { <p role="status">Cargando incorporaciones...</p> }
+    <section class="panel">
+        <h2>Nueva incorporación</h2>
+        <form class="formulario" (ngSubmit)="crearIncorporacion()">
+            <div class="campo"><label for="candidato">Candidato</label>
+                <select id="candidato" name="candidato" [(ngModel)]="candidatoId" required>
+                    <option [ngValue]="0">Selecciona un candidato</option>
+                    @for (c of candidatosDisponibles; track c.idEgresado) {
+                        <option [ngValue]="c.idEgresado">{{ c.carnet }} — {{ c.nombre }}</option>
+                    }
+                </select>
+            </div>
+            <div class="campo"><label for="nuevoCiclo">Ciclo PERA</label>
+                <select id="nuevoCiclo" name="nuevoCiclo" [(ngModel)]="nuevoCiclo">
+                    @for (c of ciclos; track c) { <option [value]="c">{{ c }}</option> }
+                </select>
+            </div>
+            <button type="submit" class="btn-principal" [disabled]="!candidatoId || ocupado() || cargando">Crear incorporación pendiente</button>
+        </form>
+    </section>
     <!-- Tarjetas de resumen -->
 
     <section class="resumen">
@@ -227,15 +248,14 @@
                             <td class="cum">
 
                                 {{
-                                    registro.estudiante.cum
-                                        .toFixed(2)
+                                    formato(registro.estudiante.cum, 2)
                                 }}
 
                             </td>
 
                             <td>
 
-                                {{ registro.uvRequeridas }} UV
+                                {{ formato(registro.uvRequeridas) }} UV
 
                             </td>
 
@@ -366,8 +386,7 @@
                     <strong>
 
                         {{
-                            registro.estudiante.cum
-                                .toFixed(2)
+                            formato(registro.estudiante.cum, 2)
                         }}
 
                     </strong>
@@ -380,7 +399,7 @@
 
                     <strong>
 
-                        {{ registro.estudiante.avance }}%
+                        {{ formato(registro.estudiante.avance) }}
 
                     </strong>
 
@@ -392,7 +411,7 @@
 
                     <strong>
 
-                        {{ registro.uvRequeridas }} UV
+                        {{ formato(registro.uvRequeridas) }} UV
 
                     </strong>
 
@@ -404,7 +423,7 @@
 
                     <strong>
 
-                        {{ registro.estudiante.aprobadas }}
+                        {{ formato(registro.estudiante.aprobadas) }}
 
                     </strong>
 
@@ -443,30 +462,7 @@
 
                         </label>
 
-                        <select
-                            id="ciclo"
-                            name="ciclo"
-                            [(ngModel)]="cicloSeleccionado"
-                            required
-                        >
-
-                            <option value="">
-
-                                Seleccionar ciclo
-
-                            </option>
-
-                            @for (ciclo of ciclos; track ciclo) {
-
-                                <option [value]="ciclo">
-
-                                    {{ ciclo }}
-
-                                </option>
-
-                            }
-
-                        </select>
+                        <input id="ciclo" name="ciclo" [value]="cicloSeleccionado" readonly>
 
                     </div>
 
@@ -513,35 +509,7 @@
 
                     </div>
 
-                    <!-- Observaciones -->
-
-                    <div class="campo">
-
-                        <label for="observaciones">
-
-                            Observaciones
-
-                        </label>
-
-                        <textarea
-                            id="observaciones"
-                            name="observaciones"
-                            rows="4"
-                            maxlength="500"
-                            placeholder="Escribe las observaciones de la evaluación..."
-                            [(ngModel)]="observaciones"
-                        ></textarea>
-
-                        <small>
-
-                            Las observaciones son obligatorias
-                            al registrar un estudiante como
-                            no elegible.
-
-                        </small>
-
-                    </div>
-
+                    <!-- Las observaciones no se almacenan en el esquema actual. -->
                     <!-- Acciones -->
 
                     <div class="acciones">
@@ -559,7 +527,7 @@
                         <button
                             type="button"
                             class="btn-rechazar"
-                            [disabled]="!observaciones.trim()"
+                            [disabled]="ocupado()"
                             (click)="marcarNoElegible()"
                         >
 
@@ -626,16 +594,7 @@
 
                     </div>
 
-                    <h3>Observaciones registradas</h3>
-
-                    <p class="observaciones">
-
-                        {{
-                            registro.observaciones
-                            || 'No se registraron observaciones.'
-                        }}
-
-                    </p>
+                    
 
                     @if (registro.estado === 'INCORPORADO') {
 

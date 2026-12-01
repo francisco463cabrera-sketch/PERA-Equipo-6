@@ -5,7 +5,8 @@ export type TipoReporte =
     'CANDIDATOS' |
     'INCORPORACIONES' |
     'GRUPOS' |
-    'COMUNICACIONES';
+    'COMUNICACIONES' |
+    'RENDIMIENTO';
 
 // Indicadores generales
 

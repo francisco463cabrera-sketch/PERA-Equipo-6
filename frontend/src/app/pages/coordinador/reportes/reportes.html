@@ -22,7 +22,7 @@
 
         <p>
             Reportes generados a partir de los datos
-            disponibles en el prototipo.
+            registrados en PostgreSQL.
         </p>
 
     </div>
@@ -46,6 +46,7 @@
                 <select
                     id="tipoReporte"
                     [(ngModel)]="tipoReporte"
+                    (ngModelChange)="cargar()"
                 >
 
                     <option value="GENERAL">
@@ -67,6 +68,7 @@
                     <option value="COMUNICACIONES">
                         Avisos y temarios
                     </option>
+                    <option value="RENDIMIENTO">Rendimiento académico</option>
 
                 </select>
 
@@ -83,6 +85,7 @@
                 <select
                     id="ciclo"
                     [(ngModel)]="cicloSeleccionado"
+                    (ngModelChange)="cargar()"
                     [disabled]="tipoReporte === 'CANDIDATOS'"
                 >
 
@@ -118,11 +121,13 @@
         </p>
 
         <div class="acciones">
+            <button type="button" class="btn-secundario" (click)="cargar()" [disabled]="cargando">Actualizar</button>
 
             <button
                 type="button"
                 class="btn-secundario"
                 (click)="exportarCSV()"
+                [disabled]="!disponible"
             >
 
                 <i class="bi bi-file-earmark-spreadsheet"></i>
@@ -135,6 +140,7 @@
                 type="button"
                 class="btn-principal"
                 (click)="imprimirReporte()"
+                [disabled]="!disponible"
             >
 
                 <i class="bi bi-printer"></i>
@@ -157,6 +163,8 @@
 
     </section>
 
+    @if (cargando) { <p role="status">Cargando reportes...</p> }
+    @if (disponible) {
     <!-- Indicadores generales -->
 
     <section class="resumen">
@@ -470,4 +478,5 @@
 
     </section>
 
+    }
 </section>

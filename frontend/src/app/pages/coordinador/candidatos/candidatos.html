@@ -1,6 +1,9 @@
 
 <section class="candidatos">
 
+    @if (expedientesService.cargando()) { <p role="status">Cargando información...</p> }
+    @if (expedientesService.error()) { <p role="alert">{{ expedientesService.error() }} <button type="button" (click)="expedientesService.recargar()">Reintentar</button></p> }
+    @if (errorDetalle) { <p role="alert">{{ errorDetalle }}</p> }
     <!-- Encabezado -->
 
     <div class="encabezado">
@@ -23,7 +26,7 @@
         <p>
             La clasificación es preliminar y requiere
             verificación del expediente académico.
-            Datos de demostración.
+            Información consultada desde PostgreSQL.
         </p>
 
     </div>
@@ -252,13 +255,13 @@
 
                             <td class="cum">
 
-                                {{ estudiante.cum.toFixed(2) }}
+                                {{ mostrarNumero(estudiante.cum, 2) }}
 
                             </td>
 
                             <td>
 
-                                {{ estudiante.avance }}%
+                                {{ mostrarNumero(estudiante.avance) }}
 
                             </td>
 
@@ -380,7 +383,7 @@
 
                     <strong>
 
-                        {{ estudiante.cum.toFixed(2) }}
+                        {{ mostrarNumero(estudiante.cum, 2) }}
 
                     </strong>
 
@@ -390,7 +393,7 @@
 
                     <span>Avance académico</span>
 
-                    <strong>{{ estudiante.avance }}%</strong>
+                    <strong>{{ mostrarNumero(estudiante.avance) }}</strong>
 
                 </article>
 
@@ -410,7 +413,7 @@
 
                     <span>Materias aprobadas</span>
 
-                    <strong>{{ estudiante.aprobadas }}</strong>
+                    <strong>{{ mostrarNumero(estudiante.aprobadas) }}</strong>
 
                 </article>
 

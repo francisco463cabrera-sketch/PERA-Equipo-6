@@ -1,327 +1,52 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Temario, EstadoTemario } from '../models/temario';
+import { API_URL } from '../config/api.config';
 
-import { Injectable } from '@angular/core';
-
-import {
-    Temario,
-    EstadoTemario
-} from '../models/temario';
-
-@Injectable({
-
-    providedIn: 'root'
-
-})
-
+@Injectable({ providedIn: 'root' })
 export class TemariosService {
-
-    // Almacenamiento temporal
-
-    private temarios: Temario[] = [];
-
-    private siguienteId: number = 1;
-
-    // Tamano maximo permitido: 10 MB
-
+    private http = inject(HttpClient);
+    private url = `${API_URL}/temarios`;
+    private datos = signal<Temario[]>([]);
+    readonly cargando = signal(false);
+    readonly error = signal('');
     readonly tamanoMaximo = 10 * 1024 * 1024;
-
-    // Obtener todos los temarios
-
-    obtenerTemarios(): Temario[] {
-
-        return this.temarios;
-
-    }
-
-    // Obtener temarios por estado
-
-    obtenerPorEstado(
-        estado: EstadoTemario
-    ): Temario[] {
-
-        return this.temarios.filter(
-
-            temario => temario.estado === estado
-
-        );
-
-    }
-
-    // Obtener temarios publicados por ciclo
-
-    obtenerPublicados(ciclo: string): Temario[] {
-
-        return this.temarios.filter(
-
-            temario =>
-                temario.estado === 'PUBLICADO'
-                &&
-                temario.ciclo === ciclo
-
-        );
-
-    }
-
-    // Validar archivo PDF
-
-    validarArchivo(archivo: File): string | null {
-
-        const nombre =
-            archivo.name.toLowerCase();
-
-        if (!nombre.endsWith('.pdf')) {
-
-            return 'Solo se permiten archivos PDF.';
-
-        }
-
-        if (
-            archivo.type !== ''
-            &&
-            archivo.type !== 'application/pdf'
-        ) {
-
-            return 'El archivo seleccionado no es un PDF.';
-
-        }
-
-        if (archivo.size === 0) {
-
-            return 'El archivo está vacío.';
-
-        }
-
-        if (archivo.size > this.tamanoMaximo) {
-
-            return 'El archivo supera los 10 MB permitidos.';
-
-        }
-
-        return null;
-
-    }
-
-    // Validar datos del formulario
-
-    private validarDatos(
-
-        titulo: string,
-
-        descripcion: string,
-
-        ciclo: string
-
-    ): boolean {
-
-        return (
-
-            titulo.trim().length > 0
-
-            &&
-
-            titulo.trim().length <= 120
-
-            &&
-
-            descripcion.length <= 1000
-
-            &&
-
-            /^(I|II)-\d{4}$/.test(ciclo)
-
-        );
-
-    }
-
-    // Crear temario en borrador
-
-    crearTemario(
-
-        titulo: string,
-
-        descripcion: string,
-
-        ciclo: string,
-
-        archivo: File
-
-    ): number | null {
-
-        if (!this.validarDatos(
-            titulo,
-            descripcion,
-            ciclo
-        )) {
-
-            return null;
-
-        }
-
-        if (this.validarArchivo(archivo) !== null) {
-
-            return null;
-
-        }
-
-        const id = this.siguienteId++;
-
-        const url = URL.createObjectURL(archivo);
-
-        this.temarios.unshift({
-
-            id: id,
-
-            titulo: titulo.trim(),
-
-            descripcion: descripcion.trim(),
-
-            ciclo: ciclo,
-
-            archivo: archivo,
-
-            nombreArchivo: archivo.name,
-
-            tamano: archivo.size,
-
-            urlArchivo: url,
-
-            estado: 'BORRADOR',
-
-            fechaCreacion: new Date().toISOString(),
-
-            fechaPublicacion: null
-
+    constructor() { this.recargar(); }
+    recargar(): void {
+        this.cargando.set(true);
+        this.error.set('');
+        this.http.get<Temario[]>(this.url).subscribe({
+            next: lista => {
+                this.datos.set(lista.map(t => ({ ...t, urlArchivo: `${this.url}/${t.id}/archivo` })));
+                this.cargando.set(false);
+            },
+            error: () => { this.error.set('No se pudieron consultar los temarios.'); this.cargando.set(false); }
         });
-
-        return id;
-
     }
-
-    // Editar temario en borrador
-
-    editarTemario(
-
-        id: number,
-
-        titulo: string,
-
-        descripcion: string,
-
-        ciclo: string,
-
-        archivo: File | null
-
-    ): boolean {
-
-        const temario = this.temarios.find(
-
-            t => t.id === id
-
-        );
-
-        if (!temario || temario.estado !== 'BORRADOR') {
-
-            return false;
-
-        }
-
-        if (!this.validarDatos(
-            titulo,
-            descripcion,
-            ciclo
-        )) {
-
-            return false;
-
-        }
-
-        // Reemplazar archivo si se selecciono uno nuevo
-
-        if (archivo !== null) {
-
-            if (this.validarArchivo(archivo) !== null) {
-
-                return false;
-
-            }
-
-            const nuevaUrl =
-                URL.createObjectURL(archivo);
-
-            URL.revokeObjectURL(temario.urlArchivo);
-
-            temario.archivo = archivo;
-
-            temario.nombreArchivo = archivo.name;
-
-            temario.tamano = archivo.size;
-
-            temario.urlArchivo = nuevaUrl;
-
-        }
-
-        temario.titulo = titulo.trim();
-
-        temario.descripcion = descripcion.trim();
-
-        temario.ciclo = ciclo;
-
-        return true;
-
+    obtenerTemarios(): Temario[] { return this.datos(); }
+    obtenerPorEstado(estado: EstadoTemario): Temario[] { return this.datos().filter(t => t.estado === estado); }
+    obtenerPublicados(ciclo: string): Temario[] { return this.obtenerPorEstado('PUBLICADO').filter(t => t.ciclo === ciclo); }
+    validarArchivo(archivo: File): string | null {
+        if (!archivo.name.toLowerCase().endsWith('.pdf') || (archivo.type && archivo.type !== 'application/pdf')) return 'Solo se permiten archivos PDF.';
+        if (!archivo.size) return 'El archivo esta vacio.';
+        if (archivo.size > this.tamanoMaximo) return 'El archivo supera 10 MB.';
+        return null;
     }
-
-    // Publicar temario
-
-    publicarTemario(id: number): boolean {
-
-        const temario = this.temarios.find(
-
-            t => t.id === id
-
-        );
-
-        if (!temario || temario.estado !== 'BORRADOR') {
-
-            return false;
-
-        }
-
-        temario.estado = 'PUBLICADO';
-
-        temario.fechaPublicacion =
-            new Date().toISOString();
-
-        return true;
-
+    private formulario(titulo: string, idGrupo: number, idCoordinador: number, archivo: File | null): FormData {
+        const datos = new FormData();
+        datos.append('titulo', titulo.trim());
+        datos.append('idGrupo', String(idGrupo));
+        datos.append('idCoordinador', String(idCoordinador));
+        if (archivo) datos.append('archivo', archivo);
+        return datos;
     }
-
-    // Eliminar temario en borrador
-
-    eliminarTemario(id: number): boolean {
-
-        const temario = this.temarios.find(
-
-            t => t.id === id
-
-        );
-
-        if (!temario || temario.estado !== 'BORRADOR') {
-
-            return false;
-
-        }
-
-        // Liberar la direccion temporal del archivo
-
-        URL.revokeObjectURL(temario.urlArchivo);
-
-        this.temarios = this.temarios.filter(
-
-            t => t.id !== id
-
-        );
-
-        return true;
-
+    crearTemario(titulo: string, idGrupo: number, idCoordinador: number, archivo: File): Observable<{id: number}> {
+        return this.http.post<{id: number}>(this.url, this.formulario(titulo, idGrupo, idCoordinador, archivo));
     }
-
+    editarTemario(id: number, titulo: string, idGrupo: number, idCoordinador: number, archivo: File | null): Observable<unknown> {
+        return this.http.put(`${this.url}/${id}`, this.formulario(titulo, idGrupo, idCoordinador, archivo));
+    }
+    publicarTemario(id: number): Observable<unknown> { return this.http.put(`${this.url}/${id}/publicar`, {}); }
+    eliminarTemario(id: number): Observable<unknown> { return this.http.delete(`${this.url}/${id}`); }
 }

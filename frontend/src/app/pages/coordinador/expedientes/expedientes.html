@@ -2,6 +2,9 @@
 
 <section class="expedientes">
 
+    @if (expedientesService.cargando()) { <p role="status">Cargando información...</p> }
+    @if (expedientesService.error()) { <p role="alert">{{ expedientesService.error() }} <button type="button" (click)="expedientesService.recargar()">Reintentar</button></p> }
+    @if (errorDetalle) { <p role="alert">{{ errorDetalle }}</p> }
     <!-- Encabezado -->
 
     <div class="encabezado">
@@ -21,7 +24,7 @@
 
         <i class="bi bi-info-circle"></i>
 
-        Modo demostración: datos académicos de prueba.
+        Información consultada desde PostgreSQL. Los campos sin datos se muestran como —.
 
     </p>
 
@@ -153,7 +156,7 @@
 
                             <td class="cum">
 
-                                {{ estudiante.cum.toFixed(2) }}
+                                {{ mostrarNumero(estudiante.cum, 2) }}
 
                             </td>
 
@@ -295,7 +298,7 @@
 
                     <span>Plan de estudios</span>
 
-                    <strong>{{ estudiante.plan }}</strong>
+                    <strong>{{ mostrarNumero(estudiante.plan) }}</strong>
 
                 </div>
 
@@ -321,7 +324,7 @@
 
                     <strong>
 
-                        {{ estudiante.cum.toFixed(2) }}
+                        {{ mostrarNumero(estudiante.cum, 2) }}
 
                     </strong>
 
@@ -333,7 +336,7 @@
 
                     <strong>
 
-                        {{ estudiante.promedio }}
+                        {{ mostrarNumero(estudiante.promedio) }}
 
                     </strong>
 
@@ -345,7 +348,7 @@
 
                     <strong>
 
-                        {{ estudiante.avance }}%
+                        {{ mostrarNumero(estudiante.avance) }}
 
                     </strong>
 
@@ -357,7 +360,7 @@
 
                     <strong>
 
-                        {{ estudiante.cursadas }}
+                        {{ mostrarNumero(estudiante.cursadas) }}
 
                     </strong>
 
@@ -369,7 +372,7 @@
 
                     <strong>
 
-                        {{ estudiante.aprobadas }}
+                        {{ mostrarNumero(estudiante.aprobadas) }}
 
                     </strong>
 
@@ -381,7 +384,7 @@
 
                     <strong>
 
-                        {{ estudiante.reprobadas }}
+                        {{ mostrarNumero(estudiante.reprobadas) }}
 
                     </strong>
 
@@ -393,7 +396,7 @@
 
                     <strong>
 
-                        {{ estudiante.uv }}
+                        {{ mostrarNumero(estudiante.uv) }}
 
                     </strong>
 
@@ -405,7 +408,7 @@
 
                     <strong>
 
-                        {{ estudiante.um }}
+                        {{ mostrarNumero(estudiante.um) }}
 
                     </strong>
 
@@ -463,6 +466,11 @@
 
             </div>
 
+            <div class="filtros">
+                <label for="cumNuevo">CUM verificado</label>
+                <input id="cumNuevo" type="number" min="0" max="10" step="0.01" [(ngModel)]="cumNuevo">
+                <button type="button" class="btn-ver" [disabled]="guardando" (click)="evaluar()">Guardar evaluación</button>
+            </div>
             <!-- Historial de asignaturas -->
 
             <h3>Historial de asignaturas</h3>
@@ -583,7 +591,7 @@
 
                                 <td>
 
-                                    {{ materia.matricula }}
+                                    {{ mostrarNumero(materia.matricula) }}
 
                                 </td>
 
@@ -595,7 +603,7 @@
 
                                 <td>
 
-                                    {{ materia.um }}
+                                    {{ mostrarNumero(materia.um) }}
 
                                 </td>
 
@@ -690,7 +698,7 @@
                 <button
                     type="button"
                     class="btn-ver"
-                    disabled
+                    (click)="verPdf(estudiante.id)"
                 >
 
                     <i class="bi bi-eye"></i>

@@ -39,11 +39,15 @@
         <p>
             Solo se pueden asignar estudiantes
             incorporados al PERA.
-            Datos de demostración.
+            Información obtenida de PostgreSQL.
         </p>
 
     </div>
 
+    @if (gruposService.cargando()) { <p>Cargando grupos...</p> }
+    @if (gruposService.error()) {
+        <div class="mensaje error">{{ gruposService.error() }} <button type="button" (click)="recargar()">Reintentar</button></div>
+    }
     <!-- Mensajes -->
 
     @if (mensaje) {
@@ -254,7 +258,7 @@
                     <button
                         type="submit"
                         class="btn-principal"
-                        [disabled]="!puedeGuardar"
+                        [disabled]="!puedeGuardar || ocupado()"
                     >
 
                         <i class="bi bi-floppy"></i>
@@ -655,13 +659,13 @@
 
                                 <td class="cum">
 
-                                    {{ registro.estudiante.cum.toFixed(2) }}
+                                    {{ formato(registro.estudiante.cum, 2) }}
 
                                 </td>
 
                                 <td>
 
-                                    {{ registro.uvRequeridas }} UV
+                                    {{ formato(registro.uvRequeridas) }} UV
 
                                 </td>
 
@@ -769,7 +773,7 @@
 
                             <td>{{ registro.ciclo }}</td>
 
-                            <td>{{ registro.uvRequeridas }} UV</td>
+                            <td>{{ formato(registro.uvRequeridas) }} UV</td>
 
                             <td>
 

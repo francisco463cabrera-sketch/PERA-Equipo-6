@@ -1,330 +1,98 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map, tap } from 'rxjs';
+import { Estudiante, Materia } from '../models/expediente';
+import { API_URL } from '../config/api.config';
 
-import { Injectable } from '@angular/core';
+interface ExpedienteApi {
+    idExpediente: number;
+    idEgresado: number;
+    carnet: string;
+    nombre: string;
+    correo: string;
+    cum: number | null;
+    uvRequeridas: number | null;
+    fechaRegistro: string;
+    clasificacion: string;
+}
+interface MateriaApi {
+    ciclo: string; codigo: string; nombre: string; nota: number; uv: number;
+}
+interface DetalleApi { expediente: ExpedienteApi; materias: MateriaApi[]; }
 
-import { Estudiante } from '../models/expediente';
-
-@Injectable({
-
-    providedIn: 'root'
-
-})
-
+@Injectable({ providedIn: 'root' })
 export class ExpedientesService {
+    private http = inject(HttpClient);
+    private url = `${API_URL}/expedientes`;
+    private estudiantes = signal<Estudiante[]>([]);
+    private candidatos = signal<Estudiante[]>([]);
+    readonly cargando = signal(false);
+    readonly error = signal('');
+    private clasificaciones = new Map<number, string>();
 
-    // Datos provisionales de los estudiantes
+    constructor() { this.recargar(); }
 
-    private estudiantes: Estudiante[] = [
-
-        {
-
-            id: 1,
-            carnet: 'PS14032',
-            nombre: 'Luis Antonio Pérez Sánchez',
-            carrera: 'Ingeniería de Sistemas Informáticos',
-            estado: 'Plan de estudios completado',
-            plan: 1998,
-            modalidad: 'Presencial',
-            cum: 6.67,
-            promedio: 6.5,
-            avance: 100,
-            cursadas: 53,
-            aprobadas: 48,
-            reprobadas: 5,
-            uv: 192,
-            um: 1280.8,
-            archivo: '2014-2020_Reprobado_PERA.pdf',
-
-            materias: [
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'MTE115',
-                    nombre: 'Métodos Experimentales',
-                    matricula: 1,
-                    uv: 4,
-                    um: 30.4,
-                    tipo: 'NM',
-                    nota: 7.6,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'MAT115',
-                    nombre: 'Matemática I',
-                    matricula: 1,
-                    uv: 4,
-                    um: 17.2,
-                    tipo: 'NM',
-                    nota: 4.3,
-                    estado: 'RP'
-                },
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'IAI115',
-                    nombre: 'Introducción a la Informática',
-                    matricula: 1,
-                    uv: 4,
-                    um: 28.0,
-                    tipo: 'NM',
-                    nota: 7.0,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'PSI115',
-                    nombre: 'Psicología Social',
-                    matricula: 1,
-                    uv: 4,
-                    um: 24.0,
-                    tipo: 'NM',
-                    nota: 6.0,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'II-2014',
-                    codigo: 'PRN115',
-                    nombre: 'Programación I',
-                    matricula: 1,
-                    uv: 4,
-                    um: 20.8,
-                    tipo: 'NM',
-                    nota: 5.2,
-                    estado: 'RP'
-                },
-
-                {
-                    ciclo: 'I-2015',
-                    codigo: 'MAT115',
-                    nombre: 'Matemática I',
-                    matricula: 2,
-                    uv: 4,
-                    um: 26.0,
-                    tipo: 'NM',
-                    nota: 6.5,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'II-2015',
-                    codigo: 'PRN115',
-                    nombre: 'Programación I',
-                    matricula: 2,
-                    uv: 4,
-                    um: 24.0,
-                    tipo: 'NM',
-                    nota: 6.0,
-                    estado: 'AP'
-                }
-
-            ]
-
-        },
-
-        {
-
-            id: 2,
-            carnet: 'GH14025',
-            nombre: 'María Fernanda García Hernández',
-            carrera: 'Ingeniería de Sistemas Informáticos',
-            estado: 'Egresado',
-            plan: 1998,
-            modalidad: 'Presencial',
-            cum: 7.85,
-            promedio: 7.7,
-            avance: 100,
-            cursadas: 50,
-            aprobadas: 48,
-            reprobadas: 2,
-            uv: 192,
-            um: 1507.2,
-            archivo: '2014-2019_Aprobado.pdf',
-
-            materias: [
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'MTE115',
-                    nombre: 'Métodos Experimentales',
-                    matricula: 1,
-                    uv: 4,
-                    um: 28.0,
-                    tipo: 'NM',
-                    nota: 7.0,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'MAT115',
-                    nombre: 'Matemática I',
-                    matricula: 1,
-                    uv: 4,
-                    um: 29.2,
-                    tipo: 'NM',
-                    nota: 7.3,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'I-2014',
-                    codigo: 'IAI115',
-                    nombre: 'Introducción a la Informática',
-                    matricula: 1,
-                    uv: 4,
-                    um: 26.8,
-                    tipo: 'NM',
-                    nota: 6.7,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'II-2014',
-                    codigo: 'MAT215',
-                    nombre: 'Matemática II',
-                    matricula: 1,
-                    uv: 4,
-                    um: 18.4,
-                    tipo: 'NM',
-                    nota: 4.6,
-                    estado: 'RP'
-                },
-
-                {
-                    ciclo: 'II-2015',
-                    codigo: 'MAT215',
-                    nombre: 'Matemática II',
-                    matricula: 2,
-                    uv: 4,
-                    um: 28.4,
-                    tipo: 'NM',
-                    nota: 7.1,
-                    estado: 'AP'
-                },
-
-                {
-                    ciclo: 'II-2015',
-                    codigo: 'ESD115',
-                    nombre: 'Estructuras de Datos',
-                    matricula: 1,
-                    uv: 4,
-                    um: 18.8,
-                    tipo: 'NM',
-                    nota: 4.7,
-                    estado: 'RP'
-                }
-
-            ]
-
-        }
-
-    ];
-
-    // Obtener todos los estudiantes
-
-    obtenerEstudiantes(): Estudiante[] {
-
-        return this.estudiantes;
-
+    // NaN representa un dato numerico no disponible en el modelo anterior.
+    // No se guarda ni se envia a PostgreSQL.
+    private convertir(e: ExpedienteApi, materias?: MateriaApi[]): Estudiante {
+        this.clasificaciones.set(e.idExpediente, e.clasificacion);
+        const lista: Materia[] = (materias ?? []).map(m => ({
+            ciclo: m.ciclo, codigo: m.codigo, nombre: m.nombre,
+            matricula: NaN, uv: m.uv, um: NaN, tipo: '—', nota: m.nota, estado: '—'
+        }));
+        return {
+            id: e.idExpediente, carnet: e.carnet, nombre: e.nombre,
+            carrera: '—', estado: e.clasificacion, plan: NaN, modalidad: '—',
+            cum: e.cum ?? NaN, promedio: NaN, avance: NaN,
+            cursadas: materias === undefined ? NaN : lista.length,
+            aprobadas: NaN, reprobadas: NaN, uv: NaN, um: NaN,
+            archivo: 'Récord académico PDF', materias: lista
+        };
     }
 
-    // Obtener un estudiante por su ID
-
-    obtenerEstudiante(id: number): Estudiante | undefined {
-
-        return this.estudiantes.find(
-            estudiante => estudiante.id === id
-        );
-
+    recargar(): void {
+        this.cargando.set(true);
+        this.error.set('');
+        // Las dos consultas respetan los filtros del backend.
+        this.http.get<ExpedienteApi[]>(this.url).subscribe({
+            next: datos => {
+                this.estudiantes.set(datos.map(e => this.convertir(e)));
+                this.http.get<ExpedienteApi[]>(`${this.url}/candidatos`).subscribe({
+                    next: candidatos => {
+                        this.candidatos.set(candidatos.map(e => this.convertir(e)));
+                        this.cargando.set(false);
+                    },
+                    error: () => { this.candidatos.set([]); this.error.set('No se pudieron consultar los candidatos.'); this.cargando.set(false); }
+                });
+            },
+            error: () => { this.estudiantes.set([]); this.candidatos.set([]); this.error.set('No se pudieron consultar los expedientes.'); this.cargando.set(false); }
+        });
     }
-
-    // Regla RI-03
-    // Calcular las UV requeridas para PERA
-
+    obtenerEstudiantes(): Estudiante[] { return this.estudiantes(); }
+    obtenerEstudiante(id: number): Estudiante | undefined { return this.estudiantes().find(e => e.id === id); }
+    obtenerCandidatos(): Estudiante[] { return this.candidatos(); }
+    obtenerDetalle(id: number): Observable<Estudiante> {
+        return this.http.get<DetalleApi>(`${this.url}/${id}`).pipe(map(d => this.convertir(d.expediente, d.materias)));
+    }
+    evaluar(id: number, cum: number): Observable<unknown> {
+        return this.http.put(`${this.url}/${id}/evaluar`, { cum }).pipe(tap(() => this.recargar()));
+    }
+    urlRecord(id: number): string { return `${this.url}/${id}/record`; }
     calcularUV(cum: number | null): number | null {
-
-        if (cum === null || !Number.isFinite(cum)) {
-
-            return null;
-
-        }
-
-        if (cum >= 6.00 && cum <= 6.33) {
-
-            return 16;
-
-        } else if (cum >= 6.34 && cum <= 6.66) {
-
-            return 12;
-
-        } else if (cum >= 6.67 && cum <= 6.99) {
-
-            return 8;
-
-        }
-
+        if (cum === null || !Number.isFinite(cum)) return null;
+        if (cum >= 6 && cum <= 6.33) return 16;
+        if (cum >= 6.34 && cum <= 6.66) return 12;
+        if (cum >= 6.67 && cum <= 6.99) return 8;
         return null;
-
     }
-
-    // Verificar si es candidato preliminar
-
-    esCandidato(estudiante: Estudiante): boolean {
-
-        return this.calcularUV(estudiante.cum) !== null
-            && estudiante.avance === 100;
-
-    }
-
-    // Clasificar al estudiante
-
-    clasificar(
-        cum: number,
-        avance: number = 100
-    ): string {
-
-        if (
-            this.calcularUV(cum) !== null
-            && avance === 100
-        ) {
-
-            return 'Candidato';
-
-        }
-
-        if (cum >= 7 && cum <= 10) {
-
-            return 'No candidato';
-
-        }
-
+    esCandidato(e: Estudiante): boolean { return this.candidatos().some(c => c.id === e.id); }
+    clasificar(cum: number, avance: number = 100): string {
+        // El avance no existe en el esquema actual: la clasificacion es preliminar.
+        if (this.calcularUV(cum) !== null) return 'Candidato';
+        if (Number.isFinite(cum) && cum >= 7 && cum <= 10) return 'No candidato';
         return 'Requiere revisión';
-
     }
-
-    // Obtener solamente los candidatos
-
-    obtenerCandidatos(): Estudiante[] {
-
-        return this.estudiantes.filter(
-            estudiante => this.esCandidato(estudiante)
-        );
-
-    }
-
-    // Normalizar texto para las busquedas
-
     normalizar(texto: string): string {
-
-        return texto
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .trim();
-
+        return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     }
-
 }

@@ -15,6 +15,7 @@ builder.Services.AddSwaggerGen();
 // Datos en memoria con datos de prueba.
 // Al conectar PostgreSQL (EF Core), este servicio se reemplaza por el DbContext.
 builder.Services.AddSingleton<PeraStore>();
+builder.Services.AddSingleton<ConexionPostgreSQL>();
 
 // Permite que el frontend de Angular (ng serve) llame a la API
 builder.Services.AddCors(opciones =>
