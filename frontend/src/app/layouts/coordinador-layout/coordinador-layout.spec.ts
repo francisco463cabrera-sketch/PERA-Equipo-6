@@ -1,21 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { proveedoresPrueba } from '../../testing/proveedores';
 import { CoordinadorLayout } from './coordinador-layout';
 
 describe('CoordinadorLayout', () => {
-  let component: CoordinadorLayout;
-  let fixture: ComponentFixture<CoordinadorLayout>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [CoordinadorLayout],
-    }).compileComponents();
+    let fixture: ComponentFixture<CoordinadorLayout>;
 
-    fixture = TestBed.createComponent(CoordinadorLayout);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [CoordinadorLayout],
+            providers: proveedoresPrueba()
+        }).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(CoordinadorLayout);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => sessionStorage.clear());
+
+    it('se crea', () => {
+        expect(fixture.componentInstance).toBeTruthy();
+    });
+
 });

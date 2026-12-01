@@ -24,6 +24,7 @@ export class TemariosService {
             error: () => { this.error.set('No se pudieron consultar los temarios.'); this.cargando.set(false); }
         });
     }
+    archivo(id: number): Observable<Blob> { return this.http.get(`${this.url}/${id}/archivo`, { responseType: 'blob' }); }
     obtenerTemarios(): Temario[] { return this.datos(); }
     obtenerPorEstado(estado: EstadoTemario): Temario[] { return this.datos().filter(t => t.estado === estado); }
     obtenerPublicados(ciclo: string): Temario[] { return this.obtenerPorEstado('PUBLICADO').filter(t => t.ciclo === ciclo); }

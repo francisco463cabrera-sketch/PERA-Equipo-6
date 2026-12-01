@@ -10,7 +10,7 @@
 
     <div class="selector" role="tablist" aria-label="Cómputos">
 
-        @for (c of datos.computos; track c.id) {
+        @for (c of datos.computos(); track c.id) {
 
             <button
                 type="button"
@@ -148,7 +148,7 @@
                 <p class="mensaje-error" role="alert">{{ error() }}</p>
             }
 
-            <button type="button" class="btn-primario" (click)="guardar()">
+            <button type="button" class="btn-primario" (click)="guardar()" [disabled]="enviando()">
                 Guardar bitácora
             </button>
 

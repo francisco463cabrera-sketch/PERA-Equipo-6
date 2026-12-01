@@ -5,6 +5,7 @@ import { Observable, map, of, switchMap } from 'rxjs';
 import { Temario } from '../../../models/temario';
 import { TemariosService } from '../../../services/temarios';
 import { GruposService } from '../../../services/grupos';
+import { abrirArchivo, guardarArchivo } from '../../../services/archivos';
 
 @Component({ selector: 'app-temarios', imports: [FormsModule, DatePipe], templateUrl: './temarios.html', styleUrl: './temarios.css' })
 export class Temarios {
@@ -86,4 +87,9 @@ export class Temarios {
     eliminarTemario(t: Temario) { if (!this.ocupado && t.estado === 'BORRADOR' && confirm('¿Eliminar este borrador?')) this.ejecutar(this.servicio.eliminarTemario(t.id), 'Borrador eliminado.'); }
     verDetalle(t: Temario) { this.temarioSeleccionado = t; }
     cerrarDetalle() { this.temarioSeleccionado = null; }
+    // Los PDF se piden con el token de la sesión
+    verPdf(t: Temario): void { abrirArchivo(this.servicio.archivo(t.id), t.titulo); }
+    descargarPdf(t: Temario): void {
+        this.servicio.archivo(t.id).subscribe({ next: b => guardarArchivo(b, t.titulo), error: () => alert('No se pudo descargar el PDF.') });
+    }
 }

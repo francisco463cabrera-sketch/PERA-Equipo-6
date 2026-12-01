@@ -1,21 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { proveedoresPrueba } from '../../../testing/proveedores';
 import { Candidatos } from './candidatos';
 
 describe('Candidatos', () => {
-  let component: Candidatos;
-  let fixture: ComponentFixture<Candidatos>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Candidatos],
-    }).compileComponents();
+    let fixture: ComponentFixture<Candidatos>;
 
-    fixture = TestBed.createComponent(Candidatos);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [Candidatos],
+            providers: proveedoresPrueba()
+        }).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(Candidatos);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => sessionStorage.clear());
+
+    it('se crea', () => {
+        expect(fixture.componentInstance).toBeTruthy();
+    });
+
 });

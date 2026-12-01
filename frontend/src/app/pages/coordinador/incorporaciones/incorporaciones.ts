@@ -78,6 +78,30 @@ export class Incorporaciones {
 
     incorporacionSeleccionada: Incorporacion | null = null;
 
+    // Datos académicos consultados desde el expediente al abrir el detalle.
+    readonly resumenAcademico = signal<{ avance: number; aprobadas: number } | null>(null);
+    readonly cargandoResumen = signal(false);
+    private solicitudResumen = 0;
+
+    private cargarResumen(registro: Incorporacion): void {
+        const solicitud = ++this.solicitudResumen;
+        this.resumenAcademico.set(null);
+        this.cargandoResumen.set(true);
+        this.expedientesService.obtenerDetalle(registro.estudiante.id).subscribe({
+            next: detalle => {
+                if (solicitud !== this.solicitudResumen) return;
+                this.resumenAcademico.set({ avance: detalle.avance, aprobadas: detalle.aprobadas });
+                this.cargandoResumen.set(false);
+            },
+            error: () => {
+                if (solicitud !== this.solicitudResumen) return;
+                this.resumenAcademico.set(null);
+                this.cargandoResumen.set(false);
+            }
+        });
+    }
+
+
     // Variables del formulario
 
     cicloSeleccionado: string = '';
@@ -268,6 +292,7 @@ export class Incorporaciones {
     ): void {
 
         this.incorporacionSeleccionada = registro;
+        this.cargarResumen(registro);
 
         this.cicloSeleccionado =
             registro.ciclo ?? '';
@@ -290,6 +315,9 @@ export class Incorporaciones {
     cerrarDetalle(): void {
 
         this.incorporacionSeleccionada = null;
+        ++this.solicitudResumen;
+        this.resumenAcademico.set(null);
+        this.cargandoResumen.set(false);
 
         this.cicloSeleccionado = '';
 

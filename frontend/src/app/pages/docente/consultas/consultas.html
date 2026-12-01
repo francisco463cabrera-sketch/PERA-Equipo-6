@@ -41,7 +41,7 @@
 
         <div class="acciones">
 
-            <button type="button" class="btn-primario" (click)="guardarHorario()">
+            <button type="button" class="btn-primario" (click)="guardarHorario()" [disabled]="enviando()">
                 {{ idEdicion() === null ? 'Publicar horario' : 'Guardar cambios' }}
             </button>
 
@@ -97,7 +97,7 @@
                                         <button type="button" class="btn-secundario" (click)="editarHorario(h)">
                                             Modificar
                                         </button>
-                                        <button type="button" class="btn-secundario" (click)="eliminarHorario(h)">
+                                        <button type="button" class="btn-secundario" (click)="eliminarHorario(h)" [disabled]="enviando()">
                                             Retirar
                                         </button>
                                     }
@@ -164,10 +164,10 @@
                                 </td>
                                 <td class="acciones">
                                     @if (c.estado === 'AGENDADA') {
-                                        <button type="button" class="btn-primario" (click)="marcarRealizada(c)">
+                                        <button type="button" class="btn-primario" (click)="marcarRealizada(c)" [disabled]="enviando()">
                                             Realizada
                                         </button>
-                                        <button type="button" class="btn-secundario" (click)="cancelar(c)">
+                                        <button type="button" class="btn-secundario" (click)="cancelar(c)" [disabled]="enviando()">
                                             Cancelar
                                         </button>
                                     }

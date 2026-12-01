@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { Estudiante, Materia } from '../../../models/expediente';
 
 import { ExpedientesService } from '../../../services/expedientes';
+import { abrirArchivo } from '../../../services/archivos';
 
 @Component({
 
@@ -164,7 +165,7 @@ export class Expedientes {
         this.cumNuevo = Number.isFinite(estudiante.cum) ? estudiante.cum : null;
         this.errorDetalle = '';
         this.expedientesService.obtenerDetalle(estudiante.id).subscribe({
-            next: detalle => { if (this.estudianteSeleccionado?.id === estudiante.id) this.estudianteSeleccionado = detalle; this.cdr.markForCheck(); },
+            next: detalle => { if (this.estudianteSeleccionado?.id === estudiante.id) { this.estudianteSeleccionado = detalle; this.errorDetalle = detalle.advertencia ?? ""; } this.cdr.markForCheck(); },
             error: () => { this.errorDetalle = 'No se pudo cargar el detalle.'; this.cdr.markForCheck(); }
         });
 
@@ -257,6 +258,6 @@ export class Expedientes {
             error: e => { this.guardando = false; this.errorDetalle = e.error?.mensaje || 'No se pudo evaluar el expediente.'; this.cdr.markForCheck(); }
         });
     }
-    verPdf(id: number): void { window.open(this.expedientesService.urlRecord(id), '_blank', 'noopener,noreferrer'); }
+    verPdf(id: number): void { abrirArchivo(this.expedientesService.record(id), 'record-academico'); }
 
 }

@@ -1,8 +1,12 @@
 
-import { Injectable, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, finalize, forkJoin, map, tap } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
 import {
     BitacoraEstudiante,
+    GrupoDocente,
     ClaseGrupo,
     ConsultaDocente,
     DisponibilidadDocente,
@@ -11,134 +15,51 @@ import {
     RegistroAsistencia,
     ResumenAsistencia
 } from '../models/docente.models';
-
 import { Computo, Temario } from '../models/estudiante.models';
+import { mensajeError, usuarioSesion } from './sesion';
 
-// Servicio provisional del docente tutor. //API
-//
-// Mientras no exista la API, entrega datos de ejemplo. Cuando el backend
-// esté listo, solo hay que reemplazar el cuerpo de cada método (y la carga
-// inicial de cada signal) por una llamada HttpClient: los componentes
-// no cambian. Cada punto de reemplazo está marcado con //API.
-//
-// Los datos de María Fernanda López coinciden con los del servicio del
-// estudiante, para que ambos paneles muestren la misma información.
+// Datos del docente tutor con sesión iniciada, obtenidos de la API.
+// El layout llama a cargar() al entrar al módulo; los componentes
+// leen las signals y las acciones devuelven Observables.
+// Los estudiantes se identifican con su id de egresado.
 
 @Injectable({ providedIn: 'root' })
 export class DocenteDatos {
 
-    // Perfil de la sesión actual //API: GET del perfil del docente autenticado
+    private http = inject(HttpClient);
+
+    // Estado de la carga inicial
+
+    readonly cargando = signal(false);
+
+    readonly errorCarga = signal('');
+
+    // Perfil de la sesión actual
 
     readonly perfil = signal<PerfilDocente>({
-        nombre: 'Ing. Carlos Martínez',
-        correo: 'carlos.martinez@ues.edu.sv',
-        telefono: '7000-1111',
-        numeroGrupo: 2,
-        ciclo: 'II-2026'
+        nombre: '',
+        correo: '',
+        telefono: null,
+        idGrupo: 0,
+        numeroGrupo: 0,
+        ciclo: ''
     });
 
-    // Estudiantes del grupo //API: GET de los estudiantes del grupo del docente
+    readonly estudiantes = signal<EstudianteGrupo[]>([]);
 
-    readonly estudiantes = signal<EstudianteGrupo[]>([
-        { id: 1, nombre: 'María Fernanda López', carnet: 'LP20001', correo: 'lp20001@ues.edu.sv', telefono: '7000-0000', cum: 6.45, uv: 12 },
-        { id: 2, nombre: 'Carlos Andrés Rivas', carnet: 'RV20015', correo: 'rv20015@ues.edu.sv', telefono: '7111-2233', cum: 6.10, uv: 16 },
-        { id: 3, nombre: 'Ana Lucía Hernández', carnet: 'HR20023', correo: 'hr20023@ues.edu.sv', telefono: null, cum: 6.80, uv: 8 },
-        { id: 4, nombre: 'José Miguel Ramos', carnet: 'RM20008', correo: 'rm20008@ues.edu.sv', telefono: '7222-3344', cum: 6.25, uv: 16 },
-        { id: 5, nombre: 'Daniela Sofía Cruz', carnet: 'CC20031', correo: 'cc20031@ues.edu.sv', telefono: '7333-4455', cum: 6.55, uv: 12 }
-    ]);
+    readonly computos = signal<Computo[]>([]);
 
-    // Cómputos del ciclo //API: GET de los cómputos del ciclo vigente
+    readonly clases = signal<ClaseGrupo[]>([]);
 
-    readonly computos: Computo[] = [
-        { id: 1, numero: 1, fechaInicio: this.fecha(-45), fechaFin: this.fecha(-8) },
-        { id: 2, numero: 2, fechaInicio: this.fecha(-7), fechaFin: this.fecha(30) }
-    ];
+    readonly asistencias = signal<RegistroAsistencia[]>([]);
 
-    // Clases del grupo //API: GET de las clases del grupo
+    readonly bitacoras = signal<BitacoraEstudiante[]>([]);
 
-    readonly clases = signal<ClaseGrupo[]>([
-        { id: 1, idComputo: 1, fecha: this.fecha(-42), horaInicio: '08:00', horaFin: '10:00' },
-        { id: 2, idComputo: 1, fecha: this.fecha(-35), horaInicio: '08:00', horaFin: '10:00' },
-        { id: 3, idComputo: 1, fecha: this.fecha(-28), horaInicio: '08:00', horaFin: '10:00' },
-        { id: 4, idComputo: 1, fecha: this.fecha(-21), horaInicio: '08:00', horaFin: '10:00' },
-        { id: 5, idComputo: 2, fecha: this.fecha(-5), horaInicio: '08:00', horaFin: '10:00' }
-    ]);
+    readonly disponibilidades = signal<DisponibilidadDocente[]>([]);
 
-    // Asistencias //API: GET de las asistencias de las clases del grupo
-    // Los números indican los estudiantes que faltaron a la clase.
+    readonly consultas = signal<ConsultaDocente[]>([]);
 
-    readonly asistencias = signal<RegistroAsistencia[]>([
-        ...this.asistenciaDeEjemplo(1, []),
-        ...this.asistenciaDeEjemplo(2, [3]),
-        ...this.asistenciaDeEjemplo(3, [1, 4]),
-        ...this.asistenciaDeEjemplo(4, [5]),
-        ...this.asistenciaDeEjemplo(5, [2])
-    ]);
-
-    // Bitácoras por estudiante y cómputo //API: GET de las bitácoras del grupo
-
-    readonly bitacoras = signal<BitacoraEstudiante[]>([
-        {
-            idComputo: 1,
-            idEstudiante: 1,
-            temas: 'Límites, derivadas y aplicaciones.',
-            avances: 'Resuelve derivadas con soltura; necesita práctica en optimización.',
-            observaciones: 'Se recomienda reforzar problemas de aplicación.',
-            calificacion: 7.5
-        },
-        {
-            idComputo: 1,
-            idEstudiante: 2,
-            temas: 'Límites, derivadas y aplicaciones.',
-            avances: 'Buen dominio de límites; dudas con la regla de la cadena.',
-            observaciones: null,
-            calificacion: 8
-        }
-    ]);
-
-    // Horarios publicados para consultas //API: GET de las disponibilidades del docente
-
-    readonly disponibilidades = signal<DisponibilidadDocente[]>([
-        { id: 90, fecha: this.fecha(-10), horaInicio: '10:00', horaFin: '11:00', reservada: true },
-        { id: 1, fecha: this.fecha(2), horaInicio: '14:00', horaFin: '15:00', reservada: false },
-        { id: 2, fecha: this.fecha(2), horaInicio: '15:00', horaFin: '16:00', reservada: true },
-        { id: 3, fecha: this.fecha(4), horaInicio: '09:00', horaFin: '10:00', reservada: false },
-        { id: 4, fecha: this.fecha(5), horaInicio: '16:00', horaFin: '17:00', reservada: false }
-    ]);
-
-    // Consultas agendadas por los estudiantes //API: GET de las consultas del docente
-
-    readonly consultas = signal<ConsultaDocente[]>([
-        {
-            id: 1,
-            idDisponibilidad: 90,
-            idEstudiante: 1,
-            nombreEstudiante: 'María Fernanda López',
-            motivo: 'Dudas sobre integrales por partes.',
-            estado: 'REALIZADA',
-            fecha: this.fecha(-10),
-            horaInicio: '10:00',
-            horaFin: '11:00'
-        },
-        {
-            id: 2,
-            idDisponibilidad: 2,
-            idEstudiante: 2,
-            nombreEstudiante: 'Carlos Andrés Rivas',
-            motivo: 'Necesito repasar la regla de la cadena.',
-            estado: 'AGENDADA',
-            fecha: this.fecha(2),
-            horaInicio: '15:00',
-            horaFin: '16:00'
-        }
-    ]);
-
-    // Temarios publicados por la coordinación //API: GET de los temarios del ciclo
-
-    readonly temarios = signal<Temario[]>([
-        { id: 1, titulo: 'Temario general del PERA, ciclo II-2026', fechaPublicacion: this.fecha(-25) },
-        { id: 2, titulo: 'Guía de ejercicios, primer cómputo', fechaPublicacion: this.fecha(-40) }
-    ]);
+    readonly temarios = signal<Temario[]>([]);
 
     // Valores derivados
 
@@ -151,6 +72,85 @@ export class DocenteDatos {
     readonly horariosLibres = computed(
         () => this.disponibilidades().filter(d => !d.reservada && d.fecha >= this.hoy()).length
     );
+
+    // Grupos activos del docente y grupo con el que se trabaja
+    // (0 = la API usa el grupo más reciente)
+
+    readonly grupos = signal<GrupoDocente[]>([]);
+
+    readonly idGrupo = signal(0);
+
+    // Ruta del docente con sesión iniciada; siempre indica el grupo elegido
+
+    private ruta(subruta: string): string {
+        const base = `${API_URL}/docentes/${usuarioSesion()?.idReferencia ?? 0}/${subruta}`;
+        return this.idGrupo() > 0 ? `${base}?idGrupo=${this.idGrupo()}` : base;
+    }
+
+    // Entrada al módulo: se parte del grupo más reciente del docente
+
+    iniciar(): void {
+        this.idGrupo.set(0);
+        this.cargar();
+    }
+
+    // Cambiar de grupo recarga todo el módulo
+
+    seleccionarGrupo(idGrupo: number): void {
+        this.idGrupo.set(idGrupo);
+        this.cargar();
+    }
+
+    // Carga inicial de todo el módulo
+
+    cargar(): void {
+
+        this.cargando.set(true);
+        this.errorCarga.set('');
+
+        forkJoin({
+            grupos: this.http.get<GrupoDocente[]>(this.ruta(`grupos`)),
+            perfil: this.http.get<PerfilDocente>(this.ruta(`perfil`)),
+            estudiantes: this.http.get<EstudianteGrupo[]>(this.ruta(`estudiantes`)),
+            computos: this.http.get<Computo[]>(this.ruta(`computos`)),
+            clases: this.http.get<ClaseGrupo[]>(this.ruta(`clases`)),
+            asistencias: this.http.get<RegistroAsistencia[]>(this.ruta(`asistencias`)),
+            bitacoras: this.http.get<BitacoraEstudiante[]>(this.ruta(`bitacoras`)),
+            disponibilidades: this.http.get<DisponibilidadDocente[]>(this.ruta(`disponibilidades`)),
+            consultas: this.http.get<ConsultaDocente[]>(this.ruta(`consultas`)),
+            temarios: this.http.get<Temario[]>(this.ruta(`temarios`))
+        }).pipe(
+            finalize(() => this.cargando.set(false))
+        ).subscribe({
+            next: d => {
+                this.perfil.set(d.perfil);
+                this.grupos.set(d.grupos);
+                this.idGrupo.set(d.perfil.idGrupo);
+                this.estudiantes.set(d.estudiantes);
+                this.computos.set(d.computos);
+                this.clases.set(d.clases);
+                this.asistencias.set(d.asistencias);
+                this.bitacoras.set(d.bitacoras);
+                this.disponibilidades.set(d.disponibilidades);
+                this.consultas.set(d.consultas);
+                this.temarios.set(d.temarios);
+            },
+            error: e => this.errorCarga.set(mensajeError(e, 'No se pudieron cargar los datos del grupo.'))
+        });
+
+    }
+
+    // ---------- Cómputos ----------
+
+    crearComputo(fechaInicio: string, fechaFin: string): Observable<Computo> {
+
+        return this.http.post<Computo>(this.ruta(`computos`), { fechaInicio, fechaFin }).pipe(
+            tap(computo => this.computos.update(lista =>
+                [...lista, computo].sort((a, b) => a.numero - b.numero)
+            ))
+        );
+
+    }
 
     // ---------- Asistencia ----------
 
@@ -220,44 +220,33 @@ export class DocenteDatos {
     }
 
     // Registrar una clase nueva dentro de un cómputo.
-    // Devuelve null si se cruza con otra clase del mismo día.
+    // La API responde 409 si se cruza con otra clase del mismo día.
 
-    crearClase(idComputo: number, fecha: string, horaInicio: string, horaFin: string): ClaseGrupo | null {
+    crearClase(idComputo: number, fecha: string, horaInicio: string, horaFin: string): Observable<ClaseGrupo> {
 
-        //API: POST de la clase; la API responde el conflicto de horario
-
-        const hayCruce = this.clases().some(c =>
-            c.fecha === fecha && this.seCruzan(c.horaInicio, c.horaFin, horaInicio, horaFin)
+        return this.http.post<ClaseGrupo>(this.ruta(`clases`), { idComputo, fecha, horaInicio, horaFin }).pipe(
+            tap(clase => this.clases.update(lista => [...lista, clase]))
         );
-
-        if (hayCruce) {
-            return null;
-        }
-
-        const clase: ClaseGrupo = { id: Date.now(), idComputo, fecha, horaInicio, horaFin };
-
-        this.clases.update(lista => [...lista, clase]);
-
-        return clase;
 
     }
 
     // Guardar la asistencia de una clase (reemplaza la anterior)
 
-    guardarAsistencia(idClase: number, presentes: Record<number, boolean>): void {
+    guardarAsistencia(idClase: number, presentes: Record<number, boolean>): Observable<RegistroAsistencia[]> {
 
-        //API: PUT de la asistencia de la clase con una fila por estudiante
+        const cuerpo = {
+            presentes: this.estudiantes().map(e => ({
+                idEstudiante: e.id,
+                asistio: presentes[e.id] ?? false
+            }))
+        };
 
-        const nuevos: RegistroAsistencia[] = this.estudiantes().map(e => ({
-            idClase,
-            idEstudiante: e.id,
-            asistio: presentes[e.id] ?? false
-        }));
-
-        this.asistencias.update(lista => [
-            ...lista.filter(a => a.idClase !== idClase),
-            ...nuevos
-        ]);
+        return this.http.put<RegistroAsistencia[]>(this.ruta(`clases/${idClase}/asistencia`), cuerpo).pipe(
+            tap(nuevos => this.asistencias.update(lista => [
+                ...lista.filter(a => a.idClase !== idClase),
+                ...nuevos
+            ]))
+        );
 
     }
 
@@ -273,161 +262,97 @@ export class DocenteDatos {
 
     // Crear o actualizar la bitácora de un estudiante en un cómputo
 
-    guardarBitacora(bitacora: BitacoraEstudiante): void {
+    guardarBitacora(bitacora: BitacoraEstudiante): Observable<BitacoraEstudiante> {
 
-        //API: PUT de la bitácora (crea o actualiza según exista)
-
-        this.bitacoras.update(lista => [
-            ...lista.filter(
-                b => !(b.idComputo === bitacora.idComputo && b.idEstudiante === bitacora.idEstudiante)
-            ),
-            bitacora
-        ]);
+        return this.http.put<BitacoraEstudiante>(this.ruta(`bitacoras`), bitacora).pipe(
+            tap(guardada => this.bitacoras.update(lista => [
+                ...lista.filter(
+                    b => !(b.idComputo === guardada.idComputo && b.idEstudiante === guardada.idEstudiante)
+                ),
+                guardada
+            ]))
+        );
 
     }
 
     // ---------- Consultas ----------
 
-    // Publicar un horario de consulta.
-    // Devuelve false si se cruza con otro horario del mismo día.
+    // Publicar un horario de consulta (409 si se cruza con otro)
 
-    agregarDisponibilidad(fecha: string, horaInicio: string, horaFin: string): boolean {
+    agregarDisponibilidad(fecha: string, horaInicio: string, horaFin: string): Observable<DisponibilidadDocente> {
 
-        //API: POST de la disponibilidad; la API responde el conflicto de horario
-
-        const hayCruce = this.disponibilidades().some(d =>
-            d.fecha === fecha && this.seCruzan(d.horaInicio, d.horaFin, horaInicio, horaFin)
+        return this.http.post<DisponibilidadDocente>(this.ruta(`disponibilidades`), { fecha, horaInicio, horaFin }).pipe(
+            tap(horario => this.disponibilidades.update(lista => [...lista, horario]))
         );
-
-        if (hayCruce) {
-            return false;
-        }
-
-        this.disponibilidades.update(lista => [
-            ...lista,
-            { id: Date.now(), fecha, horaInicio, horaFin, reservada: false }
-        ]);
-
-        return true;
 
     }
 
-    // Modificar un horario libre (RF-18).
-    // Devuelve false si ya está reservado o si el nuevo intervalo se cruza con otro horario.
+    // Modificar un horario libre (RF-18). 409 si está reservado o se cruza con otro.
 
-    modificarDisponibilidad(id: number, fecha: string, horaInicio: string, horaFin: string): boolean {
+    modificarDisponibilidad(id: number, fecha: string, horaInicio: string, horaFin: string): Observable<DisponibilidadDocente> {
 
-        //API: PUT de la disponibilidad; la API responde el conflicto de horario
-
-        const horario = this.disponibilidades().find(d => d.id === id);
-
-        if (!horario || horario.reservada) {
-            return false;
-        }
-
-        // El cruce se revisa contra los demás horarios, no contra sí mismo
-
-        const hayCruce = this.disponibilidades().some(d =>
-            d.id !== id && d.fecha === fecha && this.seCruzan(d.horaInicio, d.horaFin, horaInicio, horaFin)
+        return this.http.put<DisponibilidadDocente>(this.ruta(`disponibilidades/${id}`), { fecha, horaInicio, horaFin }).pipe(
+            tap(horario => this.disponibilidades.update(lista =>
+                lista.map(d => (d.id === id ? horario : d))
+            ))
         );
-
-        if (hayCruce) {
-            return false;
-        }
-
-        this.disponibilidades.update(lista =>
-            lista.map(d => (d.id === id ? { ...d, fecha, horaInicio, horaFin } : d))
-        );
-
-        return true;
 
     }
 
     // Retirar un horario. Solo si nadie lo reservó.
 
-    eliminarDisponibilidad(id: number): boolean {
+    eliminarDisponibilidad(id: number): Observable<void> {
 
-        //API: DELETE de la disponibilidad
-
-        const horario = this.disponibilidades().find(d => d.id === id);
-
-        if (!horario || horario.reservada) {
-            return false;
-        }
-
-        this.disponibilidades.update(lista => lista.filter(d => d.id !== id));
-
-        return true;
+        return this.http.delete(this.ruta(`disponibilidades/${id}`)).pipe(
+            tap(() => this.disponibilidades.update(lista => lista.filter(d => d.id !== id))),
+            map(() => undefined)
+        );
 
     }
 
     // Marcar como realizada una consulta agendada
 
-    marcarConsultaRealizada(id: number): void {
+    marcarConsultaRealizada(id: number): Observable<ConsultaDocente> {
 
-        //API: PATCH del estado de la consulta a REALIZADA
-
-        this.consultas.update(lista =>
-            lista.map(c => (c.id === id && c.estado === 'AGENDADA' ? { ...c, estado: 'REALIZADA' } : c))
+        return this.http.patch<ConsultaDocente>(this.ruta(`consultas/${id}/realizada`), null).pipe(
+            tap(consulta => this.actualizarConsulta(consulta))
         );
 
     }
 
-    // Cancelar una consulta. Solo AGENDADA (RI-12); libera el horario.
+    // Cancelar una consulta. Solo AGENDADA (RI-12);
+    // la API libera el horario y avisa al estudiante.
 
-    cancelarConsulta(id: number): void {
+    cancelarConsulta(id: number): Observable<ConsultaDocente> {
 
-        //API: PATCH del estado a CANCELADA; la API libera el horario y notifica al estudiante
-
-        const consulta = this.consultas().find(c => c.id === id);
-
-        if (!consulta || consulta.estado !== 'AGENDADA') {
-            return;
-        }
-
-        this.consultas.update(lista =>
-            lista.map(c => (c.id === id ? { ...c, estado: 'CANCELADA' } : c))
+        return this.http.patch<ConsultaDocente>(this.ruta(`consultas/${id}/cancelar`), null).pipe(
+            tap(consulta => {
+                this.actualizarConsulta(consulta);
+                this.disponibilidades.update(lista =>
+                    lista.map(d => (d.id === consulta.idDisponibilidad ? { ...d, reservada: false } : d))
+                );
+            })
         );
 
-        this.disponibilidades.update(lista =>
-            lista.map(d => (d.id === consulta.idDisponibilidad ? { ...d, reservada: false } : d))
-        );
+    }
 
+    private actualizarConsulta(consulta: ConsultaDocente): void {
+        this.consultas.update(lista => lista.map(c => (c.id === consulta.id ? consulta : c)));
+    }
+
+    // ---------- Temarios ----------
+
+    descargarTemario(id: number): Observable<Blob> {
+        return this.http.get(`${API_URL}/temarios/${id}/archivo`, { responseType: 'blob' });
     }
 
     // ---------- Utilidades ----------
 
-    // Fecha de hoy en formato AAAA-MM-DD
+    // Fecha de hoy en formato AAAA-MM-DD (hora local)
 
     hoy(): string {
-        return this.fecha(0);
-    }
-
-    // ¿Dos rangos de hora (HH:mm) se cruzan?
-
-    private seCruzan(inicioA: string, finA: string, inicioB: string, finB: string): boolean {
-        return inicioA < finB && inicioB < finA;
-    }
-
-    // Datos de ejemplo: todos asistieron, excepto los indicados
-
-    private asistenciaDeEjemplo(idClase: number, ausentes: number[]): RegistroAsistencia[] {
-
-        return [1, 2, 3, 4, 5].map(idEstudiante => ({
-            idClase,
-            idEstudiante,
-            asistio: !ausentes.includes(idEstudiante)
-        }));
-
-    }
-
-    // Fecha local AAAA-MM-DD relativa a hoy
-
-    private fecha(dias: number): string {
 
         const f = new Date();
-
-        f.setDate(f.getDate() + dias);
 
         const mes = String(f.getMonth() + 1).padStart(2, '0');
         const dia = String(f.getDate()).padStart(2, '0');

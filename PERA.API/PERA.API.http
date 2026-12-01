@@ -1,6 +1,13 @@
 @PERA.API_HostAddress = http://localhost:5249
 
-GET {{PERA.API_HostAddress}}/weatherforecast/
+GET {{PERA.API_HostAddress}}/api/conexion
 Accept: application/json
+
+###
+
+POST {{PERA.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "correo": "coordinador@ues.edu.sv", "contrasena": "Pera2026" }
 
 ###

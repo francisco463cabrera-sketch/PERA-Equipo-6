@@ -10,7 +10,7 @@
 
     <div class="selector" role="tablist" aria-label="Cómputos">
 
-        @for (c of datos.computos; track c.id) {
+        @for (c of datos.computos(); track c.id) {
 
             <button
                 type="button"
@@ -33,6 +33,54 @@
             al {{ c.fechaFin | date: 'dd/MM/yyyy' }}
         </p>
     }
+
+    <!-- Nuevo cómputo -->
+
+    @if (sinGrupo()) {
+
+        <p class="mensaje-info">Aún no tienes un grupo asignado. La coordinación debe asignarte uno.</p>
+
+    } @else {
+
+    <article class="tarjeta">
+
+        <h3>Registrar un cómputo</h3>
+
+        @if (datos.computos().length === 0) {
+            <p class="mensaje-vacio">Tu grupo aún no tiene cómputos. Registra el primero para empezar a llevar las clases.</p>
+        }
+
+        <div class="fila-campos">
+
+            <div class="campo">
+                <label for="computoInicio">Fecha de inicio</label>
+                <input id="computoInicio" name="computoInicio" type="date" [(ngModel)]="computoInicio">
+            </div>
+
+            <div class="campo">
+                <label for="computoFin">Fecha de fin</label>
+                <input id="computoFin" name="computoFin" type="date" [min]="computoInicio" [(ngModel)]="computoFin">
+            </div>
+
+        </div>
+
+        @if (errorComputo()) {
+            <p class="mensaje-error" role="alert">{{ errorComputo() }}</p>
+        }
+
+        @if (exito() && !claseAbierta()) {
+            <p class="mensaje-info exito" role="status">{{ exito() }}</p>
+        }
+
+        <button type="button" class="btn-primario" (click)="crearComputo()" [disabled]="enviando()">
+            Registrar cómputo
+        </button>
+
+    </article>
+
+    }
+
+    @if (computo()) {
 
     <!-- Nueva clase -->
 
@@ -70,7 +118,7 @@
             <p class="mensaje-error" role="alert">{{ error() }}</p>
         }
 
-        <button type="button" class="btn-primario" (click)="crearClase()">
+        <button type="button" class="btn-primario" (click)="crearClase()" [disabled]="enviando()">
             Registrar clase
         </button>
 
@@ -179,7 +227,11 @@
 
             </div>
 
-            <button type="button" class="btn-primario guardar" (click)="guardar()">
+            @if (errorAsistencia()) {
+                <p class="mensaje-error" role="alert">{{ errorAsistencia() }}</p>
+            }
+
+            <button type="button" class="btn-primario guardar" (click)="guardar()" [disabled]="enviando()">
                 Guardar asistencia
             </button>
 
@@ -242,5 +294,7 @@
         </div>
 
     </article>
+
+    }
 
 </section>

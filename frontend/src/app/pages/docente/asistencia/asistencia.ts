@@ -2,11 +2,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { ClaseGrupo } from '../../../models/docente.models';
 import { DocenteDatos } from '../../../services/docente-datos';
+import { mensajeError } from '../../../services/sesion';
 
-// Registro de asistencia por clase (RF-12).
+// Registro de cómputos, clases y asistencia por clase (RF-12).
 
 @Component({
     selector: 'app-asistencia-docente',
@@ -19,11 +21,19 @@ export class AsistenciaDocente {
 
     datos = inject(DocenteDatos);
 
-    // Cómputo mostrado (por defecto, el más reciente)
+    // Cómputo elegido (null = el más reciente)
 
-    idComputo = signal<number>(
-        this.datos.computos[this.datos.computos.length - 1]?.id ?? 0
-    );
+    private elegido = signal<number | null>(null);
+
+    idComputo = computed(() => {
+
+        const computos = this.datos.computos();
+
+        return computos.find(c => c.id === this.elegido())?.id
+            ?? computos[computos.length - 1]?.id
+            ?? 0;
+
+    });
 
     // Clase abierta para registrar asistencia
 
@@ -34,19 +44,31 @@ export class AsistenciaDocente {
 
     presentes = signal<Record<number, boolean>>({});
 
+    // Formulario de nuevo cómputo
+
+    computoInicio: string = '';
+    computoFin: string = '';
+
     // Formulario de nueva clase
 
     fecha: string = '';
     horaInicio: string = '';
     horaFin: string = '';
 
-    // Mensajes
+    // Mensajes y estado
 
     error = signal('');
+    errorComputo = signal('');
+    errorAsistencia = signal('');
     exito = signal('');
+    enviando = signal(false);
+
+    sinGrupo = computed(() =>
+        !this.datos.cargando() && this.datos.perfil().numeroGrupo === 0
+    );
 
     computo = computed(() =>
-        this.datos.computos.find(c => c.id === this.idComputo()) ?? null
+        this.datos.computos().find(c => c.id === this.idComputo()) ?? null
     );
 
     // Clases del cómputo, de la más antigua a la más reciente
@@ -66,9 +88,41 @@ export class AsistenciaDocente {
     // Cambiar de cómputo cierra la clase abierta
 
     seleccionarComputo(id: number): void {
-        this.idComputo.set(id);
+        this.elegido.set(id);
         this.idClase.set(null);
         this.limpiarMensajes();
+    }
+
+    // Registrar un cómputo nuevo; queda seleccionado
+
+    crearComputo(): void {
+
+        this.limpiarMensajes();
+
+        if (!this.computoInicio || !this.computoFin) {
+            this.errorComputo.set('Completa la fecha de inicio y la de fin.');
+            return;
+        }
+
+        if (this.computoFin < this.computoInicio) {
+            this.errorComputo.set('La fecha de fin debe ser posterior a la de inicio.');
+            return;
+        }
+
+        this.enviando.set(true);
+
+        this.datos.crearComputo(this.computoInicio, this.computoFin)
+            .pipe(finalize(() => this.enviando.set(false)))
+            .subscribe({
+                next: computo => {
+                    this.computoInicio = '';
+                    this.computoFin = '';
+                    this.seleccionarComputo(computo.id);
+                    this.exito.set('Cómputo ' + computo.numero + ' registrado.');
+                },
+                error: e => this.errorComputo.set(mensajeError(e, 'No se pudo registrar el cómputo.'))
+            });
+
     }
 
     // Abrir una clase: carga la asistencia guardada.
@@ -134,12 +188,15 @@ export class AsistenciaDocente {
             return;
         }
 
-        // //API: aquí se envía la asistencia al backend (ver DocenteDatos.guardarAsistencia)
+        this.limpiarMensajes();
+        this.enviando.set(true);
 
-        this.datos.guardarAsistencia(id, this.presentes());
-
-        this.error.set('');
-        this.exito.set('Asistencia guardada correctamente.');
+        this.datos.guardarAsistencia(id, this.presentes())
+            .pipe(finalize(() => this.enviando.set(false)))
+            .subscribe({
+                next: () => this.exito.set('Asistencia guardada correctamente.'),
+                error: e => this.errorAsistencia.set(mensajeError(e, 'No se pudo guardar la asistencia.'))
+            });
 
     }
 
@@ -147,7 +204,7 @@ export class AsistenciaDocente {
 
     crearClase(): void {
 
-        this.exito.set('');
+        this.limpiarMensajes();
 
         if (!this.fecha || !this.horaInicio || !this.horaFin) {
             this.error.set('Completa la fecha, la hora de inicio y la hora de fin.');
@@ -168,34 +225,35 @@ export class AsistenciaDocente {
             return;
         }
 
-        // //API: aquí se envía la clase al backend (ver DocenteDatos.crearClase)
+        this.enviando.set(true);
 
-        const clase = this.datos.crearClase(
-            this.idComputo(),
-            this.fecha,
-            this.horaInicio,
-            this.horaFin
-        );
+        // La API responde 409 si la clase se cruza con otra del mismo día
 
-        if (!clase) {
-            this.error.set('Ya existe una clase que se cruza con ese horario.');
-            return;
-        }
+        this.datos.crearClase(this.idComputo(), this.fecha, this.horaInicio, this.horaFin)
+            .pipe(finalize(() => this.enviando.set(false)))
+            .subscribe({
+                next: clase => {
 
-        this.fecha = '';
-        this.horaInicio = '';
-        this.horaFin = '';
+                    this.fecha = '';
+                    this.horaInicio = '';
+                    this.horaFin = '';
 
-        // Se abre la clase nueva para registrar la asistencia de inmediato
+                    // Se abre la clase nueva para registrar la asistencia de inmediato
 
-        this.abrirClase(clase);
+                    this.abrirClase(clase);
 
-        this.exito.set('Clase registrada. Marca la asistencia y guarda.');
+                    this.exito.set('Clase registrada. Marca la asistencia y guarda.');
+
+                },
+                error: e => this.error.set(mensajeError(e, 'No se pudo registrar la clase.'))
+            });
 
     }
 
     private limpiarMensajes(): void {
         this.error.set('');
+        this.errorComputo.set('');
+        this.errorAsistencia.set('');
         this.exito.set('');
     }
 

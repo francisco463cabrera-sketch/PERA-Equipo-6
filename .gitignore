@@ -49,3 +49,9 @@ appsettings.Secrets.json
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# =====================================
+# ARCHIVOS SUBIDOS (récords y temarios)
+# =====================================
+
+PERA.API/Uploads/

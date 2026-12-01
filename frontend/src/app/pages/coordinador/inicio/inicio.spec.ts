@@ -1,29 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-import { API_URL } from '../../../config/api.config';
+
+import { proveedoresPrueba } from '../../../testing/proveedores';
 import { Inicio } from './inicio';
 
 describe('Inicio', () => {
-  let component: Inicio;
-  let fixture: ComponentFixture<Inicio>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Inicio],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
-    }).compileComponents();
+    let fixture: ComponentFixture<Inicio>;
 
-    fixture = TestBed.createComponent(Inicio);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    TestBed.inject(HttpTestingController).expectOne(`${API_URL}/dashboard`)
-      .flush({ indicadores: [], rangosCum: [], actividades: [] });
-    await fixture.whenStable();
-  });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [Inicio],
+            providers: proveedoresPrueba()
+        }).compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+        fixture = TestBed.createComponent(Inicio);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => sessionStorage.clear());
+
+    it('se crea', () => {
+        expect(fixture.componentInstance).toBeTruthy();
+    });
+
 });

@@ -14,19 +14,6 @@
 
     </div>
 
-    <!-- Aviso -->
-
-    <div class="aviso">
-
-        <i class="bi bi-info-circle"></i>
-
-        <p>
-            Verifica los requisitos académicos antes
-            de confirmar una incorporación.
-            Los datos se consultan desde PostgreSQL.
-        </p>
-
-    </div>
 
     <!-- Mensaje de resultado -->
 
@@ -399,7 +386,7 @@
 
                     <strong>
 
-                        {{ formato(registro.estudiante.avance) }}
+                        {{ cargandoResumen() ? 'Cargando…' : resumenAcademico() && formato(resumenAcademico()!.avance) !== '—' ? formato(resumenAcademico()!.avance) + '%' : '—' }}
 
                     </strong>
 
@@ -423,7 +410,7 @@
 
                     <strong>
 
-                        {{ formato(registro.estudiante.aprobadas) }}
+                        {{ cargandoResumen() ? 'Cargando…' : resumenAcademico() ? formato(resumenAcademico()!.aprobadas) : '—' }}
 
                     </strong>
 

@@ -17,6 +17,12 @@
 
         <main class="principal">
 
+            @if (datos.errorCarga()) {
+                <p class="mensaje-carga error" role="alert">{{ datos.errorCarga() }}</p>
+            } @else if (datos.cargando()) {
+                <p class="mensaje-carga" role="status">Cargando datos…</p>
+            }
+
             <router-outlet />
 
         </main>

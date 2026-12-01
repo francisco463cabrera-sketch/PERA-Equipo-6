@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
+using PERA.API.Services;
 using PERA.API.Models;
 
 namespace PERA.API.Controllers;
 
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class ExpedientesController : ControllerBase
 {
@@ -56,6 +60,7 @@ public class ExpedientesController : ControllerBase
         await using var conexion = _conexion.ObtenerConexion();
         await conexion.OpenAsync();
         object expediente;
+        string carnet;
         await using (var comando = new NpgsqlCommand(Consulta + " WHERE id_expediente = @id", conexion))
         {
             comando.Parameters.AddWithValue("id", id);
@@ -63,6 +68,7 @@ public class ExpedientesController : ControllerBase
             if (!await lector.ReadAsync())
                 return NotFound(new { mensaje = "Expediente no encontrado" });
             expediente = LeerExpediente(lector);
+            carnet = lector.GetString(2);
         }
 
         var materias = new List<MateriaCursada>();
@@ -84,7 +90,35 @@ public class ExpedientesController : ControllerBase
                 Uv = lectorMaterias.GetInt16(6)
             });
         }
-        return Ok(new { expediente, materias });
+        await lectorMaterias.DisposeAsync();
+        RecordAcademico? resumen = null;
+        string? advertencia = null;
+        await using (var cmd = new NpgsqlCommand("SELECT archivo_record FROM expediente WHERE id_expediente = @id", conexion))
+        {
+            cmd.Parameters.AddWithValue("id", id);
+            if (await cmd.ExecuteScalarAsync() is string referencia)
+            {
+                var nombre = Path.GetFileName(referencia.Replace('\\', '/'));
+                var ruta = Path.Combine(_env.ContentRootPath, "Uploads", "records", nombre);
+                if (!System.IO.File.Exists(ruta)) ruta = Path.Combine(_env.ContentRootPath, "Archivos", "Records", nombre);
+                try
+                {
+                    if (!nombre.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || !System.IO.File.Exists(ruta))
+                        throw new InvalidDataException("PDF no disponible.");
+                    using var archivo = System.IO.File.OpenRead(ruta);
+                    var texto = AnalizadorRecord.ExtraerTexto(archivo);
+                    if (AnalizadorRecord.ExtraerCarnet(texto) != carnet)
+                        throw new InvalidDataException("El carnet del PDF no coincide con el expediente.");
+                    resumen = AnalizadorRecord.Analizar(texto);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Expediente {id}: {ex.Message}");
+                    advertencia = "No se pudo verificar el historial del PDF. Revisa el documento original y el carnet.";
+                }
+            }
+        }
+        return Ok(new { expediente, materias = resumen?.Materias ?? materias, resumen, advertencia });
     }
 
     // PostgreSQL calcula las UV mediante el trigger trg_actualizar_uv.

@@ -18,15 +18,6 @@
 
     </div>
 
-    <!-- Aviso de demostracion -->
-
-    <p class="aviso-demo">
-
-        <i class="bi bi-info-circle"></i>
-
-        Información consultada desde PostgreSQL. Los campos sin datos se muestran como —.
-
-    </p>
 
     <!-- Tarjetas de resumen -->
 
@@ -348,7 +339,7 @@
 
                     <strong>
 
-                        {{ mostrarNumero(estudiante.avance) }}
+                        {{ mostrarNumero(estudiante.avance) }}{{ mostrarNumero(estudiante.avance) === "—" ? "" : "%" }}
 
                     </strong>
 
@@ -477,8 +468,7 @@
 
             <p class="texto-secundario">
 
-                Muestra parcial de las asignaturas
-                registradas en el PDF.
+                Historial de asignaturas registrado en el PDF.
 
             </p>
 
@@ -688,8 +678,7 @@
 
                     <p>
 
-                        Visualización del PDF pendiente
-                        de integración con la API.
+                        Consulta el documento original proporcionado por el estudiante.
 
                     </p>
 

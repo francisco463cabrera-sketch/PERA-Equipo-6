@@ -11,6 +11,7 @@ interface UsuarioSesion {
     nombre: string;
     correo: string;
     rol: string;
+    expira: string;
 }
 
 @Component({
@@ -79,7 +80,8 @@ export class Login {
                     idReferencia: usuario.idReferencia,
                     nombre: usuario.nombre,
                     correo: usuario.correo,
-                    rol: rolServidor
+                    rol: rolServidor,
+                    expira: usuario.expira
                 }));
                 this.contrasena = '';
                 void this.router.navigate([rutas[rolServidor]]);

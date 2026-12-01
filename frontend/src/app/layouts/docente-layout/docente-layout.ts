@@ -3,6 +3,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 
 import { Header } from '../../shared/header/header';
+import { SesionService } from '../../services/sesion';
 import { OpcionMenu, Sidebar } from '../../shared/sidebar/sidebar';
 import { DocenteDatos } from '../../services/docente-datos';
 
@@ -41,10 +42,12 @@ export class DocenteLayout implements OnInit, OnDestroy {
 
     constructor(
         private router: Router,
-        public datos: DocenteDatos
+        public datos: DocenteDatos,
+        private sesion: SesionService
     ) {}
 
     ngOnInit(): void {
+        this.datos.iniciar();
         this.reiniciarTemporizador();
     }
 
@@ -52,8 +55,13 @@ export class DocenteLayout implements OnInit, OnDestroy {
         clearTimeout(this.temporizador);
     }
 
-    // Cualquier actividad reinicia el conteo
-    // //API: al conectar la autenticación, cerrar también el token de sesión
+    // Cambiar el grupo con el que se trabaja (docente con varios grupos)
+
+    cambiarGrupo(evento: Event): void {
+        this.datos.seleccionarGrupo(Number((evento.target as HTMLSelectElement).value));
+    }
+
+    // Cualquier actividad reinicia el conteo y, si hace falta, renueva la sesión en la API
 
     @HostListener('document:click')
     @HostListener('document:keydown')
@@ -62,8 +70,13 @@ export class DocenteLayout implements OnInit, OnDestroy {
 
         clearTimeout(this.temporizador);
 
+        this.sesion.actividad();
+
         this.temporizador = setTimeout(
-            () => this.router.navigate(['/login']),
+            () => {
+                this.sesion.salir();
+                void this.router.navigate(['/login']);
+            },
             MINUTOS_INACTIVIDAD * 60 * 1000
         );
 

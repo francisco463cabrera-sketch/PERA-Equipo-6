@@ -6,11 +6,21 @@
 import { EstadoConsulta } from './estudiante.models';
 
 export interface PerfilDocente {
+    idGrupo: number;
     nombre: string;
     correo: string;
     telefono: string | null;
     numeroGrupo: number;
     ciclo: string;
+}
+
+// Grupo activo del docente
+
+export interface GrupoDocente {
+    id: number;
+    numero: number;
+    ciclo: string;
+    estudiantes: number;
 }
 
 // Estudiante incorporado al grupo del docente

@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
+using PERA.API.Services;
 
 namespace PERA.API.Controllers;
 
 // Prototipo local: falta autenticar y autorizar al coordinador en cada ruta.
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class AvisosController : ControllerBase
 {
@@ -28,7 +32,7 @@ public class AvisosController : ControllerBase
                ARRAY(SELECT e.id_egresado FROM aviso_destinatario d
                      JOIN egresado e ON e.id_usuario = d.id_usuario
                      WHERE d.id_aviso = a.id_aviso ORDER BY e.id_egresado)
-        FROM aviso a JOIN usuario u ON u.id_usuario = a.id_coordinador";
+        FROM aviso a JOIN usuario u ON u.id_usuario = a.id_coordinador AND u.rol = 'COORDINADOR'";
 
     private static object LeerAviso(NpgsqlDataReader r) => new
     {

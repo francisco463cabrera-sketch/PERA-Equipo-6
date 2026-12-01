@@ -29,17 +29,6 @@
 
     </div>
 
-    <!-- Aviso informativo -->
-
-    <div class="informacion">
-
-        <i class="bi bi-info-circle"></i>
-
-        <p>
-            Los documentos se guardan en el servidor y se publican para el grupo seleccionado.
-        </p>
-
-    </div>
 
     @if (servicio.error()) { <p class="error-archivo">{{ servicio.error() }}</p> }
     @if (servicio.cargando()) { <p>Cargando temarios...</p> }
@@ -533,29 +522,29 @@
 
                         </button>
 
-                        <a
+                        <button
+                            type="button"
                             class="btn-secundario"
-                            [href]="temario.urlArchivo"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            (click)="verPdf(temario)"
                         >
 
                             <i class="bi bi-eye"></i>
 
                             Ver PDF
 
-                        </a>
+                        </button>
 
-                        <a
+                        <button
+                            type="button"
                             class="btn-secundario"
-                            [href]="temario.urlArchivo + '?descargar=true'"
+                            (click)="descargarPdf(temario)"
                         >
 
                             <i class="bi bi-download"></i>
 
                             Descargar
 
-                        </a>
+                        </button>
 
                         @if (temario.estado === 'BORRADOR') {
 
@@ -718,29 +707,29 @@
 
             <div class="acciones">
 
-                <a
-                    class="btn-secundario"
-                    [href]="temario.urlArchivo"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+                <button
+                            type="button"
+                            class="btn-secundario"
+                            (click)="verPdf(temario)"
+                        >
 
                     <i class="bi bi-eye"></i>
 
                     Visualizar documento
 
-                </a>
+                </button>
 
-                <a
-                    class="btn-principal"
-                    [href]="temario.urlArchivo + '?descargar=true'"
-                >
+                <button
+                            type="button"
+                            class="btn-principal"
+                            (click)="descargarPdf(temario)"
+                        >
 
                     <i class="bi bi-download"></i>
 
                     Descargar PDF
 
-                </a>
+                </button>
 
             </div>
 

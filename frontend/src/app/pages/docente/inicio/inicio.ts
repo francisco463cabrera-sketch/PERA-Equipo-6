@@ -32,7 +32,7 @@ export class InicioDocente {
     // Cómputo en curso (el más reciente)
 
     computoActual = computed(() =>
-        this.datos.computos[this.datos.computos.length - 1] ?? null
+        this.datos.computos()[this.datos.computos().length - 1] ?? null
     );
 
     // Asistencia del grupo en el cómputo en curso

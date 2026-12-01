@@ -1,10 +1,13 @@
 
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { Consulta, EstadoConsulta } from '../../../models/estudiante.models';
 import { EstudianteDatos } from '../../../services/estudiante-datos';
+import { mensajeError } from '../../../services/sesion';
 
 // Consultas académicas con el docente tutor
 // (RF-19, CU-E04 agendar, CU-E05 disponibilidad, CU-E06 cancelar, CU-E07 historial)
@@ -29,6 +32,8 @@ export class ConsultasEstudiante {
     error = signal('');
 
     exito = signal('');
+
+    enviando = signal(false);
 
     constructor(public datos: EstudianteDatos) {}
 
@@ -82,23 +87,27 @@ export class ConsultasEstudiante {
             return;
         }
 
-        const agendada = this.datos.agendarConsulta(
-            this.idSeleccionado()!,
-            this.motivo
-        );
+        this.enviando.set(true);
 
-        // Flujo 5a: el horario ya fue reservado
-
-        if (!agendada) {
-            this.idSeleccionado.set(null);
-            this.error.set('Ese horario ya fue reservado. Selecciona otro.');
-            return;
-        }
-
-        this.idSeleccionado.set(null);
-        this.motivo = '';
-        this.error.set('');
-        this.exito.set('Consulta agendada correctamente.');
+        this.datos.agendarConsulta(this.idSeleccionado()!, this.motivo)
+            .pipe(finalize(() => this.enviando.set(false)))
+            .subscribe({
+                next: () => {
+                    this.idSeleccionado.set(null);
+                    this.motivo = '';
+                    this.error.set('');
+                    this.exito.set('Consulta agendada correctamente.');
+                },
+                // Flujo 5a: el horario ya fue reservado (409)
+                error: (e: HttpErrorResponse) => {
+                    this.idSeleccionado.set(null);
+                    this.error.set(
+                        e.status === 409
+                            ? 'Ese horario ya fue reservado. Selecciona otro.'
+                            : mensajeError(e, 'No se pudo agendar la consulta.')
+                    );
+                }
+            });
 
     }
 
@@ -110,9 +119,16 @@ export class ConsultasEstudiante {
             return;
         }
 
-        this.datos.cancelarConsulta(consulta.id);
-        this.exito.set('La consulta fue cancelada y el horario quedó libre.');
-        this.error.set('');
+        this.datos.cancelarConsulta(consulta.id).subscribe({
+            next: () => {
+                this.exito.set('La consulta fue cancelada y el horario quedó libre.');
+                this.error.set('');
+            },
+            error: e => {
+                this.exito.set('');
+                this.error.set(mensajeError(e, 'No se pudo cancelar la consulta.'));
+            }
+        });
 
     }
 

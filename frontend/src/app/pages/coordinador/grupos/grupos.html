@@ -30,19 +30,6 @@
 
     </div>
 
-    <!-- Aviso -->
-
-    <div class="aviso">
-
-        <i class="bi bi-info-circle"></i>
-
-        <p>
-            Solo se pueden asignar estudiantes
-            incorporados al PERA.
-            Información obtenida de PostgreSQL.
-        </p>
-
-    </div>
 
     @if (gruposService.cargando()) { <p>Cargando grupos...</p> }
     @if (gruposService.error()) {

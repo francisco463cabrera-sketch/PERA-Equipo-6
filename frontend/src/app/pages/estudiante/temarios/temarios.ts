@@ -3,7 +3,9 @@ import { DatePipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 
 import { Temario } from '../../../models/estudiante.models';
+import { guardarArchivo } from '../../../services/archivos';
 import { EstudianteDatos } from '../../../services/estudiante-datos';
+import { mensajeError } from '../../../services/sesion';
 
 // Descarga de temarios en PDF (RF-17, CU-E10)
 
@@ -20,13 +22,16 @@ export class TemariosEstudiante {
 
     constructor(public datos: EstudianteDatos) {}
 
-    // Provisional: la descarga real se conecta con la API //API
-
     descargar(temario: Temario): void {
 
-        this.mensaje.set(
-            'Descarga de "' + temario.titulo + '" pendiente de conectar con la API.'
-        );
+        this.mensaje.set('');
+
+        this.datos.descargarTemario(temario.id).subscribe({
+            next: archivo => guardarArchivo(archivo, temario.titulo),
+            error: e => this.mensaje.set(
+                mensajeError(e, 'No se pudo descargar "' + temario.titulo + '".')
+            )
+        });
 
     }
 

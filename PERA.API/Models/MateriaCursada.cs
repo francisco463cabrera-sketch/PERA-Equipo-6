@@ -14,6 +14,11 @@ namespace PERA.API.Models
 
         public decimal Nota { get; set; }
 
+        public int? Matricula { get; set; }
+        public decimal? Um { get; set; }
+        public string? Tipo { get; set; }
+        public string? Estado { get; set; }
+
         public short Uv { get; set; }
     }
 }

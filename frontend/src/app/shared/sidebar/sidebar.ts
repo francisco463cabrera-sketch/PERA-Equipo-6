@@ -7,6 +7,8 @@ import {
     RouterLinkActive
 } from '@angular/router';
 
+import { SesionService } from '../../services/sesion';
+
 export interface OpcionMenu {
     nombre: string;
     icono: string;
@@ -22,7 +24,10 @@ export interface OpcionMenu {
 
 export class Sidebar {
 
-    constructor(private router: Router) {}
+    constructor(
+        private router: Router,
+        private sesion: SesionService
+    ) {}
 
     // Texto sobre el menú (por defecto, coordinador)
 
@@ -88,9 +93,11 @@ export class Sidebar {
 
     ]);
 
-    // Salida provisional al login
+    // Cierre de sesión: se borran los datos del usuario
 
     cerrarSesion(): void {
+
+        this.sesion.salir();
 
         this.router.navigate(['/login']);
 

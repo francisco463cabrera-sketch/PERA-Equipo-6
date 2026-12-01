@@ -1,9 +1,12 @@
 
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { EstudianteDatos } from '../../services/estudiante-datos';
+import { mensajeError } from '../../services/sesion';
 
 // Registro del estudiante y carga de su récord en PDF (RF-1, CU-E01, CU-E02)
 
@@ -39,9 +42,12 @@ export class Registro {
 
     registrado: boolean = false;
 
+    enviando: boolean = false;
+
     constructor(
         private router: Router,
-        private datos: EstudianteDatos
+        private datos: EstudianteDatos,
+        private detector: ChangeDetectorRef
     ) {}
 
     cambiarVisibilidad(): void {
@@ -129,6 +135,10 @@ export class Registro {
 
     registrar(): void {
 
+        if (this.enviando) {
+            return;
+        }
+
         this.mensaje = '';
 
         if (!this.validar()) {
@@ -136,14 +146,8 @@ export class Registro {
             return;
         }
 
-        // Flujo 4b: la cuenta ya existe
-        if (this.datos.correoYaRegistrado(this.correo)) {
-            this.errores['correo'] = 'Ya existe una cuenta con este correo.';
-            this.mensaje = 'Ya estás registrado. Inicia sesión.';
-            return;
-        }
+        this.enviando = true;
 
-        // Provisional: aquí se enviará el formulario a la API //API
         this.datos.registrar({
             nombre: this.nombre,
             carnet: this.carnet,
@@ -151,9 +155,36 @@ export class Registro {
             telefono: this.telefono,
             contrasena: this.contrasena,
             recordPdf: this.recordPdf!
-        });
+        }).pipe(finalize(() => {
+            this.enviando = false;
+            this.detector.markForCheck();
+        })).subscribe({
+            next: () => {
+                this.contrasena = '';
+                this.confirmacion = '';
+                this.registrado = true;
+            },
+            error: (e: HttpErrorResponse) => {
 
-        this.registrado = true;
+                // Flujo 4b: la cuenta ya existe
+                if (e.status === 409) {
+                    const campo = e.error?.campo === 'carnet' ? 'carnet' : 'correo';
+                    this.errores[campo] = campo === 'carnet'
+                        ? 'Ya existe una cuenta con este carnet.'
+                        : 'Ya existe una cuenta con este correo.';
+                    this.mensaje = 'Ya estás registrado. Inicia sesión.';
+                    return;
+                }
+
+                // Errores de validación del servidor, campo por campo
+                if (e.status === 400 && e.error?.errores) {
+                    this.errores = { ...this.errores, ...e.error.errores };
+                }
+
+                this.mensaje = mensajeError(e, 'No se pudo completar el registro. Intenta nuevamente.');
+
+            }
+        });
 
     }
 

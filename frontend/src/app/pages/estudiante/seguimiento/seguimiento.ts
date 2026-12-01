@@ -18,24 +18,32 @@ export class SeguimientoEstudiante {
 
     datos = inject(EstudianteDatos);
 
-    // Cómputo mostrado (por defecto, el más reciente)
+    // Cómputo elegido (null = el más reciente)
 
-    idComputo = signal<number>(
-        this.datos.computos[this.datos.computos.length - 1]?.id ?? 0
-    );
+    private elegido = signal<number | null>(null);
+
+    idComputo = computed(() => {
+
+        const computos = this.datos.computos();
+
+        return computos.find(c => c.id === this.elegido())?.id
+            ?? computos[computos.length - 1]?.id
+            ?? 0;
+
+    });
 
     computo = computed(() =>
-        this.datos.computos.find(c => c.id === this.idComputo()) ?? null
+        this.datos.computos().find(c => c.id === this.idComputo()) ?? null
     );
 
     clases = computed(() =>
-        this.datos.clases
+        this.datos.clases()
             .filter(c => c.idComputo === this.idComputo())
             .sort((a, b) => a.fecha.localeCompare(b.fecha))
     );
 
     bitacora = computed(() =>
-        this.datos.bitacoras.find(b => b.idComputo === this.idComputo()) ?? null
+        this.datos.bitacoras().find(b => b.idComputo === this.idComputo()) ?? null
     );
 
     asistidas = computed(() => this.clases().filter(c => c.asistio).length);
@@ -49,7 +57,7 @@ export class SeguimientoEstudiante {
     });
 
     seleccionar(id: number): void {
-        this.idComputo.set(id);
+        this.elegido.set(id);
     }
 
 }

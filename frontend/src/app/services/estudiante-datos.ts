@@ -1,6 +1,9 @@
 
-import { Injectable, computed, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, catchError, finalize, forkJoin, of, tap, throwError } from 'rxjs';
 
+import { API_URL } from '../config/api.config';
 import {
     Aviso,
     Bitacora,
@@ -14,121 +17,55 @@ import {
     Temario,
     Tutor
 } from '../models/estudiante.models';
+import { UsuarioSesion, mensajeError, usuarioSesion } from './sesion';
 
-// Servicio provisional del estudiante. //API
-//
-// Mientras no exista la API, entrega datos de ejemplo. Cuando el backend
-// esté listo, solo hay que reemplazar el cuerpo de cada método por una
-// llamada HttpClient: los componentes no cambian.
-//
-// Para probar los flujos alternos del documento (CU-E08 3a y 3b), cambia
-// "incorporacion" o "tutor" por el estado correspondiente.
+// Datos del estudiante con sesión iniciada, obtenidos de la API.
+// El layout llama a cargar() al entrar al módulo; los componentes
+// leen las signals y las acciones devuelven Observables.
 
 @Injectable({ providedIn: 'root' })
 export class EstudianteDatos {
 
-    // Perfil de la sesión actual
+    private http = inject(HttpClient);
+
+    // Estado de la carga inicial
+
+    readonly cargando = signal(false);
+
+    readonly errorCarga = signal('');
+
+    // Datos de la sesión actual
 
     readonly perfil = signal<PerfilEstudiante>({
-        nombre: 'María Fernanda López',
-        carnet: 'LP20001',
-        correo: 'lp20001@ues.edu.sv',
-        telefono: '7000-0000',
-        cum: 6.45
+        nombre: '',
+        carnet: '',
+        correo: '',
+        telefono: null,
+        cum: null
     });
 
     readonly incorporacion = signal<Incorporacion>({
-        ciclo: 'II-2026',
-        estado: 'INCORPORADO',
-        fechaConfirmacion: this.fecha(-20)
+        ciclo: '',
+        estado: 'PENDIENTE',
+        fechaConfirmacion: null
     });
 
     // null = asignación pendiente
-    readonly tutor = signal<Tutor | null>({
-        nombre: 'Ing. Carlos Martínez',
-        correo: 'carlos.martinez@ues.edu.sv',
-        numeroGrupo: 2
-    });
+    readonly tutor = signal<Tutor | null>(null);
 
-    readonly avisos = signal<Aviso[]>([
-        {
-            id: 1,
-            titulo: 'Incorporación confirmada al PERA',
-            contenido: 'La coordinación confirmó tu incorporación al PERA en el ciclo II-2026. ' +
-                'Revisa tu tutor asignado y los horarios de consulta disponibles.',
-            tipo: 'INCORPORACION',
-            fechaEmision: this.fecha(-20),
-            remitente: 'Coordinación de carrera',
-            leido: false
-        },
-        {
-            id: 2,
-            titulo: 'Inicio del segundo cómputo',
-            contenido: 'El segundo cómputo inicia la próxima semana. Se recomienda repasar ' +
-                'los temas del primer cómputo.',
-            tipo: 'DIRIGIDO',
-            fechaEmision: this.fecha(-6),
-            remitente: 'Coordinación de carrera',
-            leido: false
-        },
-        {
-            id: 3,
-            titulo: 'Horario de atención de coordinación',
-            contenido: 'La coordinación atenderá de lunes a viernes en horario de oficina.',
-            tipo: 'GENERAL',
-            fechaEmision: this.fecha(-30),
-            remitente: 'Coordinación de carrera',
-            leido: true
-        }
-    ]);
+    readonly avisos = signal<Aviso[]>([]);
 
-    readonly disponibilidades = signal<Disponibilidad[]>([
-        { id: 1, fecha: this.fecha(2), horaInicio: '14:00', horaFin: '15:00', reservada: false },
-        { id: 2, fecha: this.fecha(2), horaInicio: '15:00', horaFin: '16:00', reservada: true },
-        { id: 3, fecha: this.fecha(4), horaInicio: '09:00', horaFin: '10:00', reservada: false },
-        { id: 4, fecha: this.fecha(5), horaInicio: '16:00', horaFin: '17:00', reservada: false }
-    ]);
+    readonly disponibilidades = signal<Disponibilidad[]>([]);
 
-    readonly consultas = signal<Consulta[]>([
-        {
-            id: 1,
-            idDisponibilidad: 90,
-            motivo: 'Dudas sobre integrales por partes.',
-            estado: 'REALIZADA',
-            fechaReserva: this.fecha(-12),
-            fecha: this.fecha(-10),
-            horaInicio: '10:00',
-            horaFin: '11:00'
-        }
-    ]);
+    readonly consultas = signal<Consulta[]>([]);
 
-    readonly computos: Computo[] = [
-        { id: 1, numero: 1, fechaInicio: this.fecha(-45), fechaFin: this.fecha(-8) },
-        { id: 2, numero: 2, fechaInicio: this.fecha(-7), fechaFin: this.fecha(30) }
-    ];
+    readonly computos = signal<Computo[]>([]);
 
-    readonly clases: ClaseAsistencia[] = [
-        { id: 1, idComputo: 1, fecha: this.fecha(-42), horaInicio: '08:00', horaFin: '10:00', asistio: true },
-        { id: 2, idComputo: 1, fecha: this.fecha(-35), horaInicio: '08:00', horaFin: '10:00', asistio: true },
-        { id: 3, idComputo: 1, fecha: this.fecha(-28), horaInicio: '08:00', horaFin: '10:00', asistio: false },
-        { id: 4, idComputo: 1, fecha: this.fecha(-21), horaInicio: '08:00', horaFin: '10:00', asistio: true },
-        { id: 5, idComputo: 2, fecha: this.fecha(-5), horaInicio: '08:00', horaFin: '10:00', asistio: true }
-    ];
+    readonly clases = signal<ClaseAsistencia[]>([]);
 
-    readonly bitacoras: Bitacora[] = [
-        {
-            idComputo: 1,
-            temas: 'Límites, derivadas y aplicaciones.',
-            avances: 'Resuelve derivadas con soltura; necesita práctica en optimización.',
-            observaciones: 'Se recomienda reforzar problemas de aplicación.',
-            calificacion: 7.5
-        }
-    ];
+    readonly bitacoras = signal<Bitacora[]>([]);
 
-    readonly temarios = signal<Temario[]>([
-        { id: 1, titulo: 'Temario general del PERA, ciclo II-2026', fechaPublicacion: this.fecha(-25) },
-        { id: 2, titulo: 'Guía de ejercicios, primer cómputo', fechaPublicacion: this.fecha(-40) }
-    ]);
+    readonly temarios = signal<Temario[]>([]);
 
     // Valores derivados
 
@@ -157,92 +94,122 @@ export class EstudianteDatos {
 
     }
 
-    // CU-E01 / CU-E02: registro (provisional) //API
+    // Ruta base del estudiante con sesión iniciada
 
-    private correosRegistrados = ['demo@ues.edu.sv', 'lp20001@ues.edu.sv'];
-
-    correoYaRegistrado(correo: string): boolean {
-        return this.correosRegistrados.includes(correo.trim().toLowerCase());
+    private get url(): string {
+        return `${API_URL}/estudiantes/${usuarioSesion()?.idReferencia ?? 0}`;
     }
 
-    registrar(datos: DatosRegistro): void {
-        this.correosRegistrados.push(datos.correo.trim().toLowerCase());
+    // Carga inicial de todo el módulo
+
+    cargar(): void {
+
+        this.cargando.set(true);
+        this.errorCarga.set('');
+
+        forkJoin({
+            perfil: this.http.get<PerfilEstudiante>(`${this.url}/perfil`),
+            incorporacion: this.http.get<Incorporacion>(`${this.url}/incorporacion`),
+            // 404 = todavía no tiene tutor
+            tutor: this.http.get<Tutor>(`${this.url}/tutor`).pipe(
+                catchError((e: HttpErrorResponse) => e.status === 404 ? of(null) : throwError(() => e))
+            ),
+            avisos: this.http.get<Aviso[]>(`${this.url}/avisos`),
+            disponibilidades: this.http.get<Disponibilidad[]>(`${this.url}/disponibilidades`),
+            consultas: this.http.get<Consulta[]>(`${this.url}/consultas`),
+            computos: this.http.get<Computo[]>(`${this.url}/computos`),
+            clases: this.http.get<ClaseAsistencia[]>(`${this.url}/asistencia`),
+            bitacoras: this.http.get<Bitacora[]>(`${this.url}/bitacoras`),
+            temarios: this.http.get<Temario[]>(`${this.url}/temarios`)
+        }).pipe(
+            finalize(() => this.cargando.set(false))
+        ).subscribe({
+            next: d => {
+                this.perfil.set(d.perfil);
+                this.incorporacion.set(d.incorporacion);
+                this.tutor.set(d.tutor);
+                this.avisos.set(d.avisos);
+                this.disponibilidades.set(d.disponibilidades);
+                this.consultas.set(d.consultas);
+                this.computos.set(d.computos);
+                this.clases.set(d.clases);
+                this.bitacoras.set(d.bitacoras);
+                this.temarios.set(d.temarios);
+            },
+            error: e => this.errorCarga.set(mensajeError(e, 'No se pudieron cargar tus datos.'))
+        });
+
+    }
+
+    private recargarDisponibilidades(): void {
+        this.http.get<Disponibilidad[]>(`${this.url}/disponibilidades`)
+            .subscribe({ next: lista => this.disponibilidades.set(lista), error: () => {} });
+    }
+
+    // CU-E01 / CU-E02: registro con el récord en PDF
+
+    registrar(datos: DatosRegistro): Observable<UsuarioSesion> {
+
+        const form = new FormData();
+        form.append('nombre', datos.nombre.trim());
+        form.append('carnet', datos.carnet.trim());
+        form.append('correo', datos.correo.trim().toLowerCase());
+        form.append('telefono', datos.telefono.trim());
+        form.append('contrasena', datos.contrasena);
+        form.append('recordPdf', datos.recordPdf, datos.recordPdf.name);
+
+        return this.http.post<UsuarioSesion>(`${API_URL}/auth/registro`, form);
+
     }
 
     // CU-E08: marcar aviso como leído
 
     marcarLeido(id: number): void {
+
         this.avisos.update(lista =>
             lista.map(a => (a.id === id ? { ...a, leido: true } : a))
         );
-    }
 
-    // CU-E04: agendar consulta
-
-    // Devuelve false si el horario ya no está disponible (flujo 5a).
-    agendarConsulta(idDisponibilidad: number, motivo: string): boolean {
-
-        const horario = this.disponibilidades().find(d => d.id === idDisponibilidad);
-
-        if (!horario || horario.reservada) {
-            return false;
-        }
-
-        this.disponibilidades.update(lista =>
-            lista.map(d => (d.id === idDisponibilidad ? { ...d, reservada: true } : d))
-        );
-
-        this.consultas.update(lista => [
-            {
-                id: Date.now(),
-                idDisponibilidad,
-                motivo: motivo.trim(),
-                estado: 'AGENDADA',
-                fechaReserva: this.fecha(0),
-                fecha: horario.fecha,
-                horaInicio: horario.horaInicio,
-                horaFin: horario.horaFin
-            },
-            ...lista
-        ]);
-
-        return true;
+        this.http.post(`${this.url}/avisos/${id}/leido`, null).subscribe({
+            error: () => this.avisos.update(lista =>
+                lista.map(a => (a.id === id ? { ...a, leido: false } : a))
+            )
+        });
 
     }
 
-    // CU-E06: cancelar. Solo AGENDADA (RI-12); libera el horario.
+    // CU-E04: agendar consulta.
+    // Si el horario ya fue tomado (flujo 5a) la API responde 409 y se refrescan los horarios.
 
-    cancelarConsulta(id: number): void {
+    agendarConsulta(idDisponibilidad: number, motivo: string): Observable<Consulta> {
 
-        const consulta = this.consultas().find(c => c.id === id);
-
-        if (!consulta || consulta.estado !== 'AGENDADA') {
-            return;
-        }
-
-        this.consultas.update(lista =>
-            lista.map(c => (c.id === id ? { ...c, estado: 'CANCELADA' } : c))
-        );
-
-        this.disponibilidades.update(lista =>
-            lista.map(d => (d.id === consulta.idDisponibilidad ? { ...d, reservada: false } : d))
+        return this.http.post<Consulta>(`${this.url}/consultas`, {
+            idDisponibilidad,
+            motivo: motivo.trim()
+        }).pipe(
+            tap(consulta => this.consultas.update(lista => [consulta, ...lista])),
+            finalize(() => this.recargarDisponibilidades())
         );
 
     }
 
-    // Utilidad: fecha local AAAA-MM-DD relativa a hoy
+    // CU-E06: cancelar. Solo AGENDADA (RI-12); la API libera el horario.
 
-    private fecha(dias: number): string {
+    cancelarConsulta(id: number): Observable<Consulta> {
 
-        const f = new Date();
+        return this.http.patch<Consulta>(`${this.url}/consultas/${id}/cancelar`, null).pipe(
+            tap(consulta => this.consultas.update(lista =>
+                lista.map(c => (c.id === id ? consulta : c))
+            )),
+            finalize(() => this.recargarDisponibilidades())
+        );
 
-        f.setDate(f.getDate() + dias);
+    }
 
-        const mes = String(f.getMonth() + 1).padStart(2, '0');
-        const dia = String(f.getDate()).padStart(2, '0');
+    // CU-E10: descargar un temario publicado
 
-        return `${f.getFullYear()}-${mes}-${dia}`;
-
+    descargarTemario(id: number): Observable<Blob> {
+        return this.http.get(`${API_URL}/temarios/${id}/archivo`, { responseType: 'blob' });
     }
 
 }

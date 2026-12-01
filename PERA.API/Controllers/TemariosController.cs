@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
@@ -7,6 +8,8 @@ namespace PERA.API.Controllers;
 
 // Prototipo local: pendiente autenticar y autorizar cada operacion.
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class TemariosController : ControllerBase
 {
@@ -229,13 +232,25 @@ public class TemariosController : ControllerBase
         return NoContent();
     }
 
+    // El coordinador ve cualquier temario; el docente y el estudiante, solo los publicados de su grupo.
     [HttpGet("{id:int}/archivo")]
+    [AllowAnonymous]
     public async Task<IActionResult> ObtenerArchivo(int id, bool descargar = false)
     {
+        if (User.Identity?.IsAuthenticated != true) return Unauthorized();
+        int.TryParse(User.FindFirst(Tokens.ClaimReferencia)?.Value, out int referencia);
+        string filtro = User.IsInRole("COORDINADOR") ? "TRUE"
+            : User.IsInRole("DOCENTE") ? @"t.publicado AND EXISTS (SELECT 1 FROM grupo_pera g
+                WHERE g.id_grupo = t.id_grupo AND g.id_tutor = @ref)"
+            : User.IsInRole("ESTUDIANTE") ? @"t.publicado AND EXISTS (SELECT 1 FROM asignacion_academica aa
+                JOIN incorporacion_pera ip ON ip.id_incorporacion = aa.id_incorporacion
+                WHERE aa.id_grupo = t.id_grupo AND aa.activa AND ip.id_egresado = @ref)"
+            : "FALSE";
         await using var cn = _conexion.ObtenerConexion();
         await cn.OpenAsync();
-        await using var cmd = new NpgsqlCommand("SELECT archivo_pdf FROM temario WHERE id_temario=@id", cn);
+        await using var cmd = new NpgsqlCommand("SELECT t.archivo_pdf FROM temario t WHERE t.id_temario=@id AND " + filtro, cn);
         cmd.Parameters.AddWithValue("id", id);
+        cmd.Parameters.AddWithValue("ref", referencia);
         string? nombre = await cmd.ExecuteScalarAsync() as string;
         string? ruta = nombre == null ? null : RutaSegura(nombre);
         if (ruta == null || !System.IO.File.Exists(ruta)) return NotFound(new { mensaje = "PDF no encontrado." });

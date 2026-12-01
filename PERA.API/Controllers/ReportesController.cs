@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
+using PERA.API.Services;
 
 namespace PERA.API.Controllers;
 
 // Pendiente: restringir estos endpoints al coordinador autenticado.
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class ReportesController : ControllerBase
 {
@@ -55,7 +59,7 @@ public class ReportesController : ControllerBase
                (SELECT COUNT(DISTINCT id_tutor) FROM grupos),
                (SELECT COUNT(*) FROM asignados),
                (SELECT COUNT(*) FROM inc WHERE estado = 'INCORPORADO') - (SELECT COUNT(*) FROM asignados),
-               (SELECT COUNT(*) FROM aviso WHERE publicado),
+               (SELECT COUNT(*) FROM aviso a JOIN usuario u ON u.id_usuario = a.id_coordinador WHERE a.publicado AND u.rol = 'COORDINADOR'),
                (SELECT COUNT(*) FROM temario t JOIN grupo_pera g ON g.id_grupo = t.id_grupo
                 WHERE t.publicado AND (@ciclo = '' OR g.ciclo = @ciclo))";
 

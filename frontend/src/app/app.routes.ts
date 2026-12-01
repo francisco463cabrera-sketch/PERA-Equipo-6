@@ -7,6 +7,8 @@ import { Routes } from '@angular/router';
 
 import { Login } from './pages/login/login';
 
+import { rolGuard } from './services/sesion';
+
 // Layout del coordinador
 
 import { CoordinadorLayout } from './layouts/coordinador-layout/coordinador-layout';
@@ -53,6 +55,7 @@ export const routes: Routes = [
 
     {
         path: 'coordinador',
+        canActivate: [rolGuard('COORDINADOR')],
         component: CoordinadorLayout,
 
         children: [
@@ -124,6 +127,7 @@ export const routes: Routes = [
 
     {
         path: 'estudiante',
+        canActivate: [rolGuard('ESTUDIANTE')],
         loadComponent: () =>
             import('./layouts/estudiante-layout/estudiante-layout')
                 .then(m => m.EstudianteLayout),
@@ -168,6 +172,7 @@ export const routes: Routes = [
 
     {
         path: 'docente',
+        canActivate: [rolGuard('DOCENTE')],
         loadComponent: () =>
             import('./layouts/docente-layout/docente-layout')
                 .then(m => m.DocenteLayout),

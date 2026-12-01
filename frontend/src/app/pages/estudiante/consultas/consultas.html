@@ -80,6 +80,7 @@
                     type="button"
                     class="btn-primario"
                     (click)="agendar()"
+                    [disabled]="enviando()"
                 >
                     Confirmar reservación
                 </button>

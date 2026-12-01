@@ -35,5 +35,6 @@ export interface Estudiante {
     um: number;
     archivo: string;
     materias: Materia[];
+    advertencia?: string;
 
 }

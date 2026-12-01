@@ -2,6 +2,8 @@
 import { Component, input } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { SesionService } from '../../services/sesion';
+
 @Component({
     selector: 'app-header',
     imports: [],
@@ -27,7 +29,10 @@ export class Header {
 
     mostrarNotificaciones: boolean = false;
 
-    constructor(private router: Router) {}
+    constructor(
+        private router: Router,
+        private sesion: SesionService
+    ) {}
 
     // Mostrar u ocultar el perfil
 
@@ -50,11 +55,13 @@ export class Header {
 
     }
 
-    // Cierre de sesion provisional
+    // Cierre de sesion: se borran los datos del usuario
 
     cerrarSesion(): void {
 
         this.mostrarPerfil = false;
+
+        this.sesion.salir();
 
         this.router.navigate(['/login']);
 

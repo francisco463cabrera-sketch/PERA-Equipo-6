@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
+using PERA.API.Services;
 using PERA.API.Models;
 using System.Text.RegularExpressions;
 
@@ -8,6 +10,8 @@ namespace PERA.API.Controllers;
 
 // Pendiente: proteger estas rutas con autenticacion y autorizacion de coordinador.
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class GruposController : ControllerBase
 {

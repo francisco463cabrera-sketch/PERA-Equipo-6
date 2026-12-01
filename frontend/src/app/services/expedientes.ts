@@ -17,8 +17,13 @@ interface ExpedienteApi {
 }
 interface MateriaApi {
     ciclo: string; codigo: string; nombre: string; nota: number; uv: number;
+    matricula?: number | null; um?: number | null; tipo?: string | null; estado?: string | null;
 }
-interface DetalleApi { expediente: ExpedienteApi; materias: MateriaApi[]; }
+interface ResumenApi {
+    carrera?: string | null; plan?: number | null; modalidad?: string | null; estadoAcademico?: string | null;
+    promedio: number; avance: number; cursadas: number; aprobadas: number; reprobadas: number; uv: number; um: number;
+}
+interface DetalleApi { expediente: ExpedienteApi; materias: MateriaApi[]; resumen?: ResumenApi | null; advertencia?: string | null; }
 
 @Injectable({ providedIn: 'root' })
 export class ExpedientesService {
@@ -34,19 +39,19 @@ export class ExpedientesService {
 
     // NaN representa un dato numerico no disponible en el modelo anterior.
     // No se guarda ni se envia a PostgreSQL.
-    private convertir(e: ExpedienteApi, materias?: MateriaApi[]): Estudiante {
+    private convertir(e: ExpedienteApi, materias?: MateriaApi[], r?: ResumenApi | null, advertencia?: string | null): Estudiante {
         this.clasificaciones.set(e.idExpediente, e.clasificacion);
         const lista: Materia[] = (materias ?? []).map(m => ({
             ciclo: m.ciclo, codigo: m.codigo, nombre: m.nombre,
-            matricula: NaN, uv: m.uv, um: NaN, tipo: '—', nota: m.nota, estado: '—'
+            matricula: m.matricula ?? NaN, uv: m.uv, um: m.um ?? NaN, tipo: m.tipo ?? '—', nota: m.nota, estado: m.estado ?? '—'
         }));
         return {
             id: e.idExpediente, carnet: e.carnet, nombre: e.nombre,
-            carrera: '—', estado: e.clasificacion, plan: NaN, modalidad: '—',
-            cum: e.cum ?? NaN, promedio: NaN, avance: NaN,
-            cursadas: materias === undefined ? NaN : lista.length,
-            aprobadas: NaN, reprobadas: NaN, uv: NaN, um: NaN,
-            archivo: 'Récord académico PDF', materias: lista
+            carrera: r?.carrera ?? '—', estado: r?.estadoAcademico ?? '—', plan: r?.plan ?? NaN, modalidad: r?.modalidad ?? '—',
+            cum: e.cum ?? NaN, promedio: r?.promedio ?? NaN, avance: r?.avance ?? NaN,
+            cursadas: r?.cursadas ?? (lista.length ? lista.length : NaN),
+            aprobadas: r?.aprobadas ?? NaN, reprobadas: r?.reprobadas ?? NaN, uv: r?.uv ?? NaN, um: r?.um ?? NaN,
+            archivo: 'Récord académico PDF', materias: lista, advertencia: advertencia ?? undefined
         };
     }
 
@@ -72,12 +77,13 @@ export class ExpedientesService {
     obtenerEstudiante(id: number): Estudiante | undefined { return this.estudiantes().find(e => e.id === id); }
     obtenerCandidatos(): Estudiante[] { return this.candidatos(); }
     obtenerDetalle(id: number): Observable<Estudiante> {
-        return this.http.get<DetalleApi>(`${this.url}/${id}`).pipe(map(d => this.convertir(d.expediente, d.materias)));
+        return this.http.get<DetalleApi>(`${this.url}/${id}`).pipe(map(d => this.convertir(d.expediente, d.materias, d.resumen, d.advertencia)));
     }
     evaluar(id: number, cum: number): Observable<unknown> {
         return this.http.put(`${this.url}/${id}/evaluar`, { cum }).pipe(tap(() => this.recargar()));
     }
     urlRecord(id: number): string { return `${this.url}/${id}/record`; }
+    record(id: number): Observable<Blob> { return this.http.get(this.urlRecord(id), { responseType: 'blob' }); }
     calcularUV(cum: number | null): number | null {
         if (cum === null || !Number.isFinite(cum)) return null;
         if (cum >= 6 && cum <= 6.33) return 16;

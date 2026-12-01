@@ -2,10 +2,12 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Observable, finalize } from 'rxjs';
 
 import { ConsultaDocente, DisponibilidadDocente } from '../../../models/docente.models';
 import { EstadoConsulta } from '../../../models/estudiante.models';
 import { DocenteDatos } from '../../../services/docente-datos';
+import { mensajeError } from '../../../services/sesion';
 
 // Consultas académicas con los estudiantes del grupo:
 // gestionar horarios disponibles (RF-18: registrar y modificar),
@@ -40,6 +42,8 @@ export class ConsultasDocente {
 
     error = signal('');
     exito = signal('');
+
+    enviando = signal(false);
 
     // Horarios de hoy en adelante, los más próximos primero
 
@@ -112,28 +116,29 @@ export class ConsultasDocente {
 
         const idEdicion = this.idEdicion();
 
-        // //API: aquí se envía el horario al backend
-        // (ver DocenteDatos.agregarDisponibilidad y DocenteDatos.modificarDisponibilidad)
+        // La API responde 409 si el horario se cruza con otro o ya fue reservado
 
-        const guardado = idEdicion === null
+        const solicitud = idEdicion === null
             ? this.datos.agregarDisponibilidad(this.fecha, this.horaInicio, this.horaFin)
             : this.datos.modificarDisponibilidad(idEdicion, this.fecha, this.horaInicio, this.horaFin);
 
-        if (!guardado) {
-            this.error.set('Ya tienes un horario que se cruza con ese intervalo.');
-            return;
-        }
+        this.enviando.set(true);
 
-        this.idEdicion.set(null);
-        this.fecha = '';
-        this.horaInicio = '';
-        this.horaFin = '';
-        this.error.set('');
-        this.exito.set(
-            idEdicion === null
-                ? 'Horario publicado correctamente.'
-                : 'Horario modificado correctamente.'
-        );
+        solicitud.pipe(finalize(() => this.enviando.set(false))).subscribe({
+            next: () => {
+                this.idEdicion.set(null);
+                this.fecha = '';
+                this.horaInicio = '';
+                this.horaFin = '';
+                this.error.set('');
+                this.exito.set(
+                    idEdicion === null
+                        ? 'Horario publicado correctamente.'
+                        : 'Horario modificado correctamente.'
+                );
+            },
+            error: e => this.error.set(mensajeError(e, 'No se pudo guardar el horario.'))
+        });
 
     }
 
@@ -151,12 +156,11 @@ export class ConsultasDocente {
             this.cancelarEdicion();
         }
 
-        // //API: aquí se elimina el horario en el backend (ver DocenteDatos.eliminarDisponibilidad)
-
-        this.datos.eliminarDisponibilidad(horario.id);
-
-        this.error.set('');
-        this.exito.set('Horario retirado.');
+        this.ejecutar(
+            this.datos.eliminarDisponibilidad(horario.id),
+            'Horario retirado.',
+            'No se pudo retirar el horario.'
+        );
 
     }
 
@@ -168,16 +172,16 @@ export class ConsultasDocente {
             return;
         }
 
-        // //API: aquí se actualiza el estado en el backend (ver DocenteDatos.marcarConsultaRealizada)
-
-        this.datos.marcarConsultaRealizada(consulta.id);
-
-        this.error.set('');
-        this.exito.set('La consulta fue marcada como realizada.');
+        this.ejecutar(
+            this.datos.marcarConsultaRealizada(consulta.id),
+            'La consulta fue marcada como realizada.',
+            'No se pudo actualizar la consulta.'
+        );
 
     }
 
-    // Cancelar una consulta agendada (RI-12)
+    // Cancelar una consulta agendada (RI-12).
+    // La API libera el horario y notifica al estudiante.
 
     cancelar(consulta: ConsultaDocente): void {
 
@@ -185,13 +189,30 @@ export class ConsultasDocente {
             return;
         }
 
-        // //API: aquí se cancela en el backend, que además libera el horario
-        // y notifica al estudiante (ver DocenteDatos.cancelarConsulta)
+        this.ejecutar(
+            this.datos.cancelarConsulta(consulta.id),
+            'La consulta fue cancelada y el horario quedó libre.',
+            'No se pudo cancelar la consulta.'
+        );
 
-        this.datos.cancelarConsulta(consulta.id);
+    }
 
-        this.error.set('');
-        this.exito.set('La consulta fue cancelada y el horario quedó libre.');
+    // Envía una acción a la API y muestra el resultado
+
+    private ejecutar(accion: Observable<unknown>, exito: string, porDefecto: string): void {
+
+        this.enviando.set(true);
+
+        accion.pipe(finalize(() => this.enviando.set(false))).subscribe({
+            next: () => {
+                this.error.set('');
+                this.exito.set(exito);
+            },
+            error: e => {
+                this.exito.set('');
+                this.error.set(mensajeError(e, porDefecto));
+            }
+        });
 
     }
 

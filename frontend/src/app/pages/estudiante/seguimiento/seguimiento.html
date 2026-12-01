@@ -12,7 +12,7 @@
             El seguimiento estará disponible cuando tengas un grupo asignado.
         </p>
 
-    } @else if (datos.computos.length === 0) {
+    } @else if (datos.computos().length === 0) {
 
         <p class="mensaje-info">Aún no hay cómputos registrados.</p>
 
@@ -22,7 +22,7 @@
 
         <div class="selector" role="tablist" aria-label="Cómputos">
 
-            @for (c of datos.computos; track c.id) {
+            @for (c of datos.computos(); track c.id) {
 
                 <button
                     type="button"

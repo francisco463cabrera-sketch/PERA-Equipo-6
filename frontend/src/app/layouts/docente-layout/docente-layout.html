@@ -15,13 +15,36 @@
         <app-header
             titulo="Panel del docente tutor"
             [usuario]="datos.perfil().nombre"
-            [detalle]="'Grupo ' + datos.perfil().numeroGrupo"
+            [detalle]="datos.perfil().numeroGrupo ? 'Grupo ' + datos.perfil().numeroGrupo : 'Sin grupo asignado'"
             cargo="Docente tutor"
         />
 
         <!-- Contenido dinámico de cada página -->
 
         <main class="principal">
+
+            @if (datos.grupos().length > 1) {
+                <div class="selector-grupo">
+                    <label for="grupo">Grupo</label>
+                    <select
+                        id="grupo"
+                        [value]="datos.idGrupo()"
+                        (change)="cambiarGrupo($event)"
+                    >
+                        @for (g of datos.grupos(); track g.id) {
+                            <option [value]="g.id" [selected]="g.id === datos.idGrupo()">
+                                Grupo {{ g.numero }} · {{ g.ciclo }} ({{ g.estudiantes }} estudiantes)
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (datos.errorCarga()) {
+                <p class="mensaje-carga error" role="alert">{{ datos.errorCarga() }}</p>
+            } @else if (datos.cargando()) {
+                <p class="mensaje-carga" role="status">Cargando datos…</p>
+            }
 
             <router-outlet />
 

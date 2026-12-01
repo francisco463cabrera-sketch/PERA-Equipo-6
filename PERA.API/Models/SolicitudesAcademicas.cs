@@ -63,3 +63,9 @@ public class AgendarConsultaRequest
     public int IdDisponibilidad { get; set; }
     public string Motivo { get; set; } = "";
 }
+
+public class ComputoRequest
+{
+    public string FechaInicio { get; set; } = "";
+    public string FechaFin { get; set; } = "";
+}

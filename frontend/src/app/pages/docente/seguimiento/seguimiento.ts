@@ -1,8 +1,10 @@
 
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
 
 import { DocenteDatos } from '../../../services/docente-datos';
+import { mensajeError } from '../../../services/sesion';
 
 // Gestión de la bitácora de avances por cómputo (RF-13).
 // Lo que el docente guarda aquí es lo que el estudiante ve en su seguimiento.
@@ -21,11 +23,19 @@ export class SeguimientoDocente {
 
     datos = inject(DocenteDatos);
 
-    // Cómputo mostrado (por defecto, el más reciente)
+    // Cómputo elegido (null = el más reciente)
 
-    idComputo = signal<number>(
-        this.datos.computos[this.datos.computos.length - 1]?.id ?? 0
-    );
+    private elegido = signal<number | null>(null);
+
+    idComputo = computed(() => {
+
+        const computos = this.datos.computos();
+
+        return computos.find(c => c.id === this.elegido())?.id
+            ?? computos[computos.length - 1]?.id
+            ?? 0;
+
+    });
 
     // Estudiante elegido (null = ninguno)
 
@@ -43,8 +53,10 @@ export class SeguimientoDocente {
     error = signal('');
     exito = signal('');
 
+    enviando = signal(false);
+
     computo = computed(() =>
-        this.datos.computos.find(c => c.id === this.idComputo()) ?? null
+        this.datos.computos().find(c => c.id === this.idComputo()) ?? null
     );
 
     estudianteElegido = computed(() =>
@@ -52,7 +64,7 @@ export class SeguimientoDocente {
     );
 
     seleccionarComputo(id: number): void {
-        this.idComputo.set(id);
+        this.elegido.set(id);
         this.cargarFormulario();
     }
 
@@ -112,7 +124,12 @@ export class SeguimientoDocente {
             return;
         }
 
-        // //API: aquí se envía la bitácora al backend (ver DocenteDatos.guardarBitacora)
+        if (this.idComputo() === 0) {
+            this.error.set('Primero registra un cómputo en la sección Asistencia.');
+            return;
+        }
+
+        this.enviando.set(true);
 
         this.datos.guardarBitacora({
             idComputo: this.idComputo(),
@@ -121,10 +138,15 @@ export class SeguimientoDocente {
             avances: this.avances.trim(),
             observaciones: this.observaciones.trim() === '' ? null : this.observaciones.trim(),
             calificacion: this.calificacion
+        }).pipe(
+            finalize(() => this.enviando.set(false))
+        ).subscribe({
+            next: () => {
+                this.error.set('');
+                this.exito.set('Bitácora guardada correctamente.');
+            },
+            error: e => this.error.set(mensajeError(e, 'No se pudo guardar la bitácora.'))
         });
-
-        this.error.set('');
-        this.exito.set('Bitácora guardada correctamente.');
 
     }
 

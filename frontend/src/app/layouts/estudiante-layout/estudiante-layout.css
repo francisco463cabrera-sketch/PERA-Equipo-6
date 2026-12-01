@@ -23,3 +23,17 @@
     }
 
 }
+
+.mensaje-carga {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eef2f7;
+    color: #334155;
+    font-size: 0.9rem;
+}
+
+.mensaje-carga.error {
+    background: #fdecec;
+    color: #9b1c1c;
+}

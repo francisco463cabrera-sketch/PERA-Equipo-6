@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using PERA.API.Data;
+using PERA.API.Services;
 
 namespace PERA.API.Controllers;
 
 // Pendiente: proteger el acceso mediante autenticacion y rol COORDINADOR.
 [ApiController]
+[Authorize(Roles = "COORDINADOR")]
+[CoordinadorDelToken]
 [Route("api/[controller]")]
 public class DashboardController : ControllerBase
 {
@@ -93,6 +97,7 @@ public class DashboardController : ControllerBase
                        fecha_emision,
                        'bi-megaphone'
                 FROM aviso WHERE publicado AND fecha_emision IS NOT NULL
+                  AND id_coordinador IN (SELECT id_usuario FROM usuario WHERE rol = 'COORDINADOR')
             ) AS movimientos
             ORDER BY fecha DESC, id DESC
             LIMIT 10";
